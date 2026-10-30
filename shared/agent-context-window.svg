@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-context-window-title agent-context-window-desc" lang="zh-CN" id="agent-context-window-root">
+            <title id="agent-context-window-title">Context：内容、容量与交互</title>
+            <desc id="agent-context-window-desc">本轮模型读取的 context 包含规则与工具定义、用户消息、已有模型消息、工具返回和外部资料与摘要，新信息经选择后进入，红色虚线标明有限的窗口容量，各部分按示例预算占比绘制而非统计数据。</desc>
+            <defs>
+      <style>#agent-context-window-root { color-scheme: light;
+        --paper: #faf9f5;
+        --ink: #141413;
+        --muted: #5e5d59;
+        --clay: #a94f2c;
+        --tint: #f6e9e1;
+        --rule: #d1cfc5;
+        --panel: #f0eee6;
+        --capacity: #b5443c;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      #agent-context-window-root { color: var(--ink); font-family: var(--sans); }
+      #agent-context-window-root figure { margin: 0; }
+      #agent-context-window-root .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+      #agent-context-window-root text { fill: var(--ink); }
+      #agent-context-window-root .content { fill: var(--paper); }
+      #agent-context-window-root .share { font-size: 20px; font-weight: 600; fill: var(--muted); text-anchor: end; }
+      #agent-context-window-root .tool-heavy { fill: var(--tint); }
+      #agent-context-window-root .heading { font-size: 28px; font-weight: 600; }
+      #agent-context-window-root .name { font-size: 20px; font-weight: 600; }
+      #agent-context-window-root .note { font-size: 16px; fill: var(--muted); }
+      #agent-context-window-root .boundary { fill: none; stroke: var(--capacity); stroke-width: 2; stroke-dasharray: 8 6; }
+      #agent-context-window-root .boundary-label { font-size: 18px; fill: var(--capacity); font-weight: 600; }
+      #agent-context-window-root .route { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+      #agent-context-window-root .read { stroke: var(--clay); stroke-width: 1.8; }
+      #agent-context-window-root .arrow-label { font-size: 20px; font-weight: 500; text-anchor: middle; }
+      #agent-context-window-root .source-label text { fill: var(--muted); }
+      #agent-context-window-root .consumer-label text { fill: var(--clay); }
+      #agent-context-window-root .mask { fill: var(--paper); }
+      #agent-context-window-root figcaption { margin: 0 24px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.8; }
+      #agent-context-window-root .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+      @media (max-width: 700px) {
+#agent-context-window-root figcaption { margin-left: 12px; margin-right: 12px; }
+}
+      @media print {
+#agent-context-window-root .diagram-container { overflow-x: visible; }
+}</style>
+              <marker id="agent-context-window-agent-context-window-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker>
+              <marker id="agent-context-window-agent-context-window-read" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#a94f2c"/></marker>
+            </defs>
+            <rect width="960" height="960" fill="#faf9f5"/>
+
+            <!-- Sources and consumer are labels only; the figure stays focused on context. -->
+            <g class="route" marker-end="url(#agent-context-window-agent-context-window-arrow)">
+              <path d="M56 184 H232"/>
+              <path d="M56 248 H232"/>
+              <path d="M56 328 H232"/>
+              <path d="M56 488 H232"/>
+              <path d="M56 664 H232"/>
+            </g>
+            <path d="M720 464 H904" class="route read" marker-end="url(#agent-context-window-agent-context-window-read)"/>
+            <g class="arrow-label source-label">
+              <rect x="48" y="148" width="160" height="28" class="mask"/>
+              <text x="128" y="168">规则 / 工具定义</text>
+              <rect x="48" y="212" width="160" height="28" class="mask"/>
+              <text x="128" y="232">用户新消息</text>
+              <rect x="48" y="292" width="160" height="28" class="mask"/>
+              <text x="128" y="312">模型输出回填</text>
+              <rect x="48" y="452" width="160" height="28" class="mask"/>
+              <text x="128" y="472">工具执行返回</text>
+              <rect x="48" y="628" width="160" height="28" class="mask"/>
+              <text x="128" y="648">检索 / 历史恢复</text>
+            </g>
+            <g class="arrow-label consumer-label">
+              <rect x="736" y="428" width="168" height="28" class="mask"/>
+              <text x="820" y="448">供本轮模型读取</text>
+            </g>
+            <text x="820" y="496" class="note" text-anchor="middle">判断下一步 / 生成回复</text>
+            <text x="128" y="712" class="note" text-anchor="middle">经选择、整理后装入</text>
+
+            <!-- The dashed perimeter marks capacity. The inner stack is a 100% budget example. -->
+            <g data-node-id="context-window">
+              <rect x="232" y="64" width="488" height="752" rx="8" class="boundary"/>
+              <text x="256" y="48" class="boundary-label">Context window · 有限容量</text>
+              <text x="256" y="112" class="heading">Context</text>
+              <text x="696" y="112" class="note" text-anchor="end">窗口预算分配示例</text>
+            </g>
+
+            <!-- Equal width, no gutters; heights are 640 × share / 100.
+                 Categories represent a mutually allocated illustration, not API message types.
+                 Retrieved material is counted below, not counted again as tool returns. -->
+            <g data-node-id="instructions" data-budget-share="10">
+              <rect x="256" y="152" width="440" height="64" class="content"/>
+              <text x="276" y="180" class="name">规则与工具定义</text>
+              <text x="676" y="180" class="share">10%</text>
+              <text x="276" y="202" class="note">系统指令、项目规则、可用工具及参数说明</text>
+            </g>
+            <g data-node-id="user-messages" data-budget-share="10">
+              <rect x="256" y="216" width="440" height="64" fill="#f0eee6"/>
+              <text x="276" y="244" class="name">用户消息</text>
+              <text x="676" y="244" class="share">10%</text>
+              <text x="276" y="266" class="note">任务目标、历史提问、补充要求</text>
+            </g>
+            <g data-node-id="model-messages" data-budget-share="15">
+              <rect x="256" y="280" width="440" height="96" class="content"/>
+              <text x="276" y="324" class="name">模型消息</text>
+              <text x="676" y="324" class="share">15%</text>
+              <text x="276" y="352" class="note">已有回复、工具调用请求</text>
+            </g>
+            <g data-node-id="tool-results" data-budget-share="35">
+              <rect x="256" y="376" width="440" height="224" class="tool-heavy"/>
+              <text x="276" y="484" class="name">工具返回</text>
+              <text x="676" y="484" class="share">35%</text>
+              <text x="276" y="512" class="note">执行结果、报错、运行状态</text>
+            </g>
+            <g data-node-id="reference-material" data-budget-share="20">
+              <rect x="256" y="600" width="440" height="128" class="content"/>
+              <text x="276" y="660" class="name">外部资料与摘要</text>
+              <text x="676" y="660" class="share">20%</text>
+              <text x="276" y="688" class="note">文件片段、检索结果、相关记忆与历史摘要</text>
+            </g>
+            <g data-node-id="remaining-capacity" data-budget-share="10">
+              <rect x="256" y="728" width="440" height="64" fill="#f0eee6"/>
+              <text x="276" y="756" class="name">剩余容量</text>
+              <text x="676" y="756" class="share">10%</text>
+              <text x="276" y="780" class="note">为新增信息与本轮生成保留预算</text>
+            </g>
+            <rect x="256" y="152" width="440" height="640" fill="none" stroke="#d1cfc5"/>
+            <g stroke="#d1cfc5">
+              <path d="M256 216 H696"/>
+              <path d="M256 280 H696"/>
+              <path d="M256 376 H696"/>
+              <path d="M256 600 H696"/>
+              <path d="M256 728 H696"/>
+            </g>
+
+            <line x1="40" y1="852" x2="920" y2="852" stroke="#d1cfc5"/>
+            <path d="M208 884 H264" class="boundary"/>
+            <text x="280" y="888" class="note">窗口容量上限 · 按 token 计，具体输入 / 输出限制依模型而定</text>
+            <text x="480" y="928" class="note" text-anchor="middle">工具交互较多的一轮：占比为示意值，实际随任务与轮次变化。</text>
+          </svg>

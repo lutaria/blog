@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 1040" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-harness-design-space-title agent-harness-design-space-desc" lang="zh-CN" id="agent-harness-design-space-root">
+            <title id="agent-harness-design-space-title">一次用户请求的 agent harness 流程图</title>
+            <desc id="agent-harness-design-space-desc">用户请求经 context 和模型调用选择回复、工具或子任务，反馈接回循环，会话管理保存交互记录与状态并在恢复时支持重建 context。</desc>
+            <defs>
+      <style>#agent-harness-design-space-root { color-scheme: light;
+        --paper: #faf9f5;
+        --ink: #141413;
+        --muted: #5e5d59;
+        --clay: #a94f2c;
+        --tint: #f6e9e1;
+        --rule: #d1cfc5;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      #agent-harness-design-space-root { color: var(--ink); font-family: var(--sans); }
+      #agent-harness-design-space-root figure { margin: 24px 0 0; }
+      #agent-harness-design-space-root .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+      #agent-harness-design-space-root text { fill: var(--ink); }
+      #agent-harness-design-space-root .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1; }
+      #agent-harness-design-space-root .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+      #agent-harness-design-space-root .name { font-size: 16px; font-weight: 600; }
+      #agent-harness-design-space-root .note { font-size: 12px; fill: var(--muted); }
+      #agent-harness-design-space-root .group-heading { font-size: 14px; font-weight: 600; }
+      #agent-harness-design-space-root .tag { font: 8px var(--mono); letter-spacing: .12em; fill: var(--clay); }
+      #agent-harness-design-space-root .route { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+      #agent-harness-design-space-root .feedback { stroke-dasharray: 5 5; }
+      #agent-harness-design-space-root .arrow-label { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
+      #agent-harness-design-space-root .mask { fill: var(--paper); }
+      #agent-harness-design-space-root .legend { font-size: 11px; fill: var(--muted); }
+      #agent-harness-design-space-root figcaption { margin: 0 24px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+      #agent-harness-design-space-root a { color: var(--clay); text-underline-offset: 3px; }
+      #agent-harness-design-space-root a:focus-visible, #agent-harness-design-space-root .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+      @media (max-width: 700px) {
+#agent-harness-design-space-root figcaption, #agent-harness-design-space-root footer { margin-left: 12px; margin-right: 12px; }
+}
+      @media print {
+#agent-harness-design-space-root .diagram-container { overflow-x: visible; }
+}</style>
+              <marker id="agent-harness-design-space-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker>
+              <marker id="agent-harness-design-space-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#a94f2c"/></marker>
+              <marker id="agent-harness-design-space-flow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#a94f2c"/></marker>
+            </defs>
+            <rect width="960" height="1040" fill="#faf9f5"/>
+
+            <!-- The main path is vertical; only the feedback path travels upward. -->
+            <g class="route" marker-end="url(#agent-harness-design-space-flow-arrow)">
+              <path d="M480 128 V176"/>
+              <path d="M480 272 V320"/>
+              <path d="M480 400 V440"/>
+              <path d="M600 500 H728"/>
+              <path d="M360 500 H280 Q272 500 272 508 V656"/>
+              <path d="M480 560 V604 Q480 612 488 612 H680 Q688 612 688 620 V656"/>
+              <path d="M272 752 V804 Q272 812 280 812 H476" class="feedback" marker-end="none"/>
+              <path d="M688 752 V804 Q688 812 680 812 H484" class="feedback" marker-end="none"/>
+              <path d="M480 816 V864" class="feedback"/>
+              <path d="M344 912 H72 Q64 912 64 904 V232 Q64 224 72 224 H344" class="feedback"/>
+              <path d="M616 208 H728"/>
+              <path d="M728 248 H616" class="feedback"/>
+            </g>
+            <g class="arrow-label">
+              <rect x="620" y="472" width="88" height="20" class="mask"/>
+              <text x="664" y="487">回复用户</text>
+              <rect x="288" y="472" width="64" height="20" class="mask"/>
+              <text x="320" y="487">调用工具</text>
+              <rect x="536" y="584" width="96" height="20" class="mask"/>
+              <text x="584" y="599">委派子任务</text>
+              <rect x="288" y="768" width="112" height="20" class="mask"/>
+              <text x="344" y="783">结果 / 运行中</text>
+              <rect x="704" y="768" width="112" height="20" class="mask"/>
+              <text x="760" y="783">结论 / 运行中</text>
+              <rect x="80" y="416" width="112" height="20" class="mask"/>
+              <text x="136" y="431">进入下一轮</text>
+              <rect x="640" y="180" width="64" height="20" class="mask"/>
+              <text x="672" y="195">保存</text>
+              <rect x="640" y="256" width="64" height="20" class="mask"/>
+              <text x="672" y="271">恢复</text>
+            </g>
+
+            <!-- Flowchart grammar: rounded terminals, action rectangles, one diamond, one merge dot. -->
+            <g data-node-id="request" data-shape="terminal" text-anchor="middle">
+              <rect x="344" y="48" width="272" height="80" rx="20" class="node"/>
+              <text x="480" y="80" class="name">收到用户请求</text>
+              <text x="480" y="108" class="note">“梳理登录流程，找出风险并给出建议”</text>
+            </g>
+            <g data-node-id="context" data-shape="action" text-anchor="middle">
+              <rect x="344" y="176" width="272" height="96" rx="6" class="node"/>
+              <text x="480" y="216" class="name">准备 context</text>
+              <text x="480" y="248" class="note">请求 + 项目规则 + 历史与新反馈</text>
+            </g>
+            <g data-node-id="session" data-shape="action" text-anchor="middle">
+              <rect x="728" y="176" width="192" height="112" rx="6" class="node"/>
+              <text x="824" y="208" class="name">会话管理（Session）</text>
+              <text x="824" y="240" class="note">持久化：交互记录与状态</text>
+              <text x="824" y="264" class="note">续接：重建 context</text>
+            </g>
+            <g data-node-id="model" data-shape="action" text-anchor="middle">
+              <rect x="344" y="320" width="272" height="80" rx="6" class="node"/>
+              <text x="480" y="352" class="name">调用 LLM</text>
+              <text x="480" y="380" class="note">基于当前 context 判断下一步</text>
+            </g>
+            <g data-node-id="decision" data-shape="decision" text-anchor="middle">
+              <polygon points="480,440 600,500 480,560 360,500" class="focal"/>
+              <text x="480" y="506" class="name">下一步行动？</text>
+            </g>
+            <g data-node-id="reply" data-shape="terminal" text-anchor="middle">
+              <rect x="728" y="460" width="192" height="80" rx="20" class="node"/>
+              <text x="824" y="492" class="name">回复用户，结束本轮</text>
+              <text x="824" y="520" class="note">汇总流程与风险建议</text>
+            </g>
+            <g data-node-id="tools" data-shape="action" text-anchor="middle">
+              <rect x="136" y="656" width="272" height="96" rx="6" class="node"/>
+              <text x="272" y="696" class="name">执行工具</text>
+              <text x="272" y="728" class="note">搜索、读取登录相关代码</text>
+            </g>
+            <g data-node-id="subagent" data-shape="action" text-anchor="middle">
+              <rect x="552" y="656" width="272" height="96" rx="6" class="node"/>
+              <text x="688" y="696" class="name">启动 sub-agent</text>
+              <text x="688" y="728" class="note">在独立 context 中检查风险</text>
+            </g>
+            <circle cx="480" cy="812" r="4" fill="#141413"/>
+            <g data-node-id="feedback" data-shape="action" text-anchor="middle">
+              <rect x="344" y="864" width="272" height="96" rx="6" class="node"/>
+              <text x="480" y="904" class="name">接收反馈</text>
+              <text x="480" y="936" class="note">结果 / 运行状态 / 新输入</text>
+            </g>
+
+            <text x="88" y="336" class="group-heading">Agent loop</text>
+            <text x="88" y="364" class="note">每轮带着新反馈，</text>
+            <text x="88" y="388" class="note">重新准备 context。</text>
+            <text x="656" y="872" class="group-heading">异步如何接入？</text>
+            <text x="656" y="900" class="note">先返回“运行中”，继续其他工作；</text>
+            <text x="656" y="924" class="note">完成后，再把实际结果带入下一轮。</text>
+            <text x="656" y="948" class="note">同步执行则等待结果后再继续。</text>
+
+            <line x1="40" y1="992" x2="920" y2="992" stroke="#d1cfc5"/>
+            <path d="M40 1016 H80" class="route"/>
+            <text x="92" y="1020" class="legend">流程推进</text>
+            <path d="M240 1016 H280" class="route feedback"/>
+            <text x="292" y="1020" class="legend">反馈与循环</text>
+          </svg>

@@ -1,0 +1,378 @@
+---
+title: Agent Harness
+description: Agent，harness 现状与未来
+pubDate: 2026-11-02
+tags: [agent, harness]
+---
+
+import SvgDiagram from '../components/SvgDiagram.astro';
+import agentHarnessFlowchart from '../../shared/agent-harness-design-space.svg?url';
+import agentContextWindow from '../../shared/agent-context-window.svg?url';
+import agentContextReduction from '../../shared/agent-context-reduction.svg?url';
+import agentRalphLoop from '../../shared/agent-ralph-loop.svg?url';
+import agentSubagentWorkflow from '../../shared/agent-subagent-workflow.svg?url';
+import agentMulticaTeam from '../../shared/agent-multica-team.svg?url';
+import agentAlwaysOn from '../../shared/agent-always-on.svg?url';
+import agentModelWorkflow from '../../shared/agent-model-workflow.svg?url';
+import agentPluginEvents from '../../shared/agent-plugin-events.svg?url';
+
+## TL;DR
+智能体（Agent）领域中一个已经收敛的结论是 agent = 大语言模型（Large Language Model，LLM）+ harness，其中两者分工的边界可以简述为：
+
+- LLM 处理无法固化为具体可编码规则（Rule），必须依赖推理（Reason）的工作。
+- Harness 提供确定性的交互环境，包括工具、agent-loop、上下文（Context）管理、子任务（Sub-task）管理、会话（Session）管理等。
+
+本文只涉及 harness 有关的工程设计问题，主要由两部分组成：
+
+- 设计空间，以及其中核心组件的现状。旨在形成 harness 开发的方法论。
+- 其中没有收敛、但有较明确研究或工程迭代方向的问题。旨在预测未来迭代方向及存在的机会。
+
+本文关注高层设计对象、职责边界与设计取舍，不展开具体实现。对于设计空间较小、已有成熟使用方式的实践，如 skills 与文档组织中的渐进式披露，方便远程工具调用的模型上下文协议（Model Context Protocol，MCP），仅在必要时作为例子，不单独展开。
+
+## 1. Harness Design Space
+本节以经典的 ReAct 模式定义的 Agent 作为需求原型来限制设计空间。
+
+### 1.1 Core components
+在一次用户调用流中可以清晰看到 harness 各组件如何工作：
+
+<SvgDiagram src={agentHarnessFlowchart} caption="User call flow" />
+
+其中 agent Loop、tools 和 context 组成最小的组件集合<sup class="citation"><a id="cite-1-1" href="#ref-1" aria-label="参考文献 1">[1]</a></sup>，配合上 ds-flash 级别的模型，在理想情况下已经可以处理绝大多数中小型任务（依赖轻，对上下文占用不超过 450k 的任务）。
+
+### 1.2 Agent loop
+Agent loop 的最小过程如下：
+
+```text
+context ← 请求、规则与相关历史
+loop:
+    若取消或达到执行限制：结束
+    response ← 调用模型(context)
+    context ← 更新(context, response)
+    若 response 是最终回复：返回用户，结束本轮
+    feedback ← 执行工具(response 中的工具调用)
+    context ← 更新(context, feedback)
+```
+
+- **同步处理**：等待当前工具执行完成，将结果加入 context，再调用模型决定下一步。
+- **异步处理**：耗时工具在后台运行，agent 先获得“运行中”状态，继续处理不依赖该结果的工作；结果就绪后，再带入后续模型调用。较新版本的 agent 一般都支持异步追加任务要求。
+
+### 1.3 Tools
+Tools 主要为 harness 提供给 LLM 调用的确定性工具（排除 tools 为另一个调用 LLM 的工具）集合，它定义了 agent 的动作空间。典型的 tools 设计场景包括不限于：
+
+- 极简风格，以少量通用工具组成动作空间，例如 mini-swe-agent 仅使用 bash<sup class="citation"><a href="#ref-1" aria-label="参考文献 1">[1]</a></sup>，Pi 默认提供 bash、read、edit、write 四个工具<sup class="citation"><a href="#ref-2" aria-label="参考文献 2">[2]</a></sup>。
+- 通用工具与专用工具配合，在 shell、文件读写之外提供搜索、Web 访问等接口，并支持扩展外部服务，例如 Codex、Claude Code 和 deepseek-harness。<sup class="citation"><a href="#ref-3" aria-label="参考文献 3">[3]</a>, <a href="#ref-4" aria-label="参考文献 4">[4]</a>, <a href="#ref-5" aria-label="参考文献 5">[5]</a></sup>
+- 具身动作技能，将导航、抓取等能力作为高层模型可选择的动作，例如 SayCan 结合语言模型对任务相关性的判断与技能在当前环境中的成功概率，选择机器人下一步执行的技能。<sup class="citation"><a href="#ref-6" aria-label="参考文献 6">[6]</a></sup>
+
+### 1.4 Context
+
+<SvgDiagram src={agentContextWindow} caption="Context components & budget" height={960} />
+
+常见 context window 的大小是 1M，由于该限制与模型结构 & 训练有关，接近或超过该窗口大小的会话会大幅降低模型能力。
+
+### 1.5 Sub-tasks
+在 agent 语境下 sub-tasks 需求的产生主要是如下限制导致的：
+- Context window 限制了模型能够处理工作的复杂度上限，超过该上限的任务预期无法完成。
+- LLM 在做 next-token-pred 的过程中，根据概率采样下一个 token 存在随机性且不可逆，在思维链（Chain-of-Thought，CoT）不足以应对该问题时存在搜索到错误路径的可能。Executor-reviewer 模型、多数投票（majority vote）等测试时扩展（test-time scaling）方法有助于兜底该问题。
+
+当前处理 sub-tasks 的方法有几类：
+
+- 不断重复启动新的 agent 来处理当前状态（有 PRD 生成的计划为佳）下优先级最高的某个子任务，比如 ralph-loop。<sup class="citation"><a href="#ref-7" aria-label="参考文献 7">[7]</a></sup>
+- harness 内部实现 sub-agent tool，主 agent 的模型可以选择启动任意多个 sub-agent，并只消费他们最终返回的结果。<sup class="citation"><a href="#ref-8" aria-label="参考文献 8">[8]</a></sup>
+- 在 harness 上层重新做一层多 agent 调度，并用类似的方式隔离彼此的 context。<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>
+
+这几类做法没有本质区别，最终会收敛到产品化的进度最快的产品中。
+
+### 1.6 Session
+
+- **是什么**：Session 记录同一会话的交互历史与任务状态。
+- **为什么需要**：
+    - 维持多轮交互中的任务连续性。
+    - 实现任务的暂停与恢复。
+    - 任务执行历史的观测、改进依据。
+
+
+## 2. Context Management
+[1.4](#14-context) 与 [1.5](#15-sub-tasks) 小节已经说明了 context 是有限的资源。进一步，LangWatch 对作者个人 Claude Code 使用记录的分析，在其编码场景与成本模型下建议于 250k–450k tokens 之间压缩，低于其使用的 1M 窗口上限；这提示，兼顾成本与任务连续性的实用 context 预算可能小于厂商标称容量。<sup class="citation"><a href="#ref-10" aria-label="参考文献 10">[10]</a></sup>
+
+如何利用 context 会影响 agent 的能力，是一个核心的设计对象。当前各家 harness 在 context engineering 领域依然处于迭代中。
+
+### 2.1 Designing for Limited Context
+
+有限的 context 影响了 harness 的许多设计，常见例子包括：
+
+- **Skills 的渐进式披露**：先提供名称与简介，匹配任务后再读取完整说明，附加资料继续按需加载。<sup class="citation"><a href="#ref-11" aria-label="参考文献 11">[11]</a></sup>
+- **工具定义的按需发现**：先提供工具搜索入口，再加载当前需要的工具定义，减少大量工具常驻窗口的开销。<sup class="citation"><a href="#ref-12" aria-label="参考文献 12">[12]</a></sup>
+- **工具结果的筛选与限量**：在执行环境中处理大块数据，仅将必要结果返回模型，减少中间数据进入 context。<sup class="citation"><a href="#ref-12" aria-label="参考文献 12">[12]</a></sup>
+- **Sub-agent 的 context 隔离**：将局部探索放在独立窗口中，主 agent 消费汇总结果，减少执行细节在主窗口中累积。任务拆解方式见[第 3 节](#3-sub-tasks-management)。<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>
+
+### 2.2 Reducing Context Usage
+
+<SvgDiagram src={agentContextReduction} caption="Context reduction strategies" height={960} />
+
+减少 context 占用主要有三类方式，可以组合使用：
+
+- **Filter / Prune**：加载前筛选相关内容，使用后裁剪已失效或冗余的信息。例如，只读取文件的相关片段，或清理已经完成用途的旧工具结果。<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>
+- **Compaction**：用摘要替换较长的交互历史，保留目标、约束、关键决策与任务进度，再从摘要继续执行。它能减少历史占用，但可能遗漏后来才显得重要的细节，压缩时机与保留内容都需要权衡。<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>
+- **Offloading & Retrieval**：将原文放在文件、日志等外部存储中，当前 context 仅保留索引、引用或必要摘要，需要细节时再取回相关片段。只有减少原文在窗口中的驻留才会释放容量，取回的内容仍会占用窗口，并增加读取与检索的开销。<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>
+
+Prompt caching 可以降低重复输入的费用，但不会减少这些输入在 context window 中占用的 token 数。<sup class="citation"><a href="#ref-12" aria-label="参考文献 12">[12]</a></sup>
+
+### 2.3 Insights
+
+有限预算下，context 管理需要衡量所保留信息对后续任务的价值。按[2.2](#22-reducing-context-usage) 的方式归类，几项代表性工作如下：
+
+<div class="table-scroll" role="region" aria-label="Context 管理研究对照" tabIndex={0}>
+
+| 工作 | 主要对应方式 | 方法 | 启示 |
+| --- | --- | --- | --- |
+| SUPO<sup class="citation"><a href="#ref-14" aria-label="参考文献 14">[14]</a></sup> | Compaction | 联合训练摘要与工具使用，固定阈值触发摘要。 | 压缩策略可以通过任务结果优化。 |
+| MemAgent<sup class="citation"><a href="#ref-15" aria-label="参考文献 15">[15]</a></sup> | Compaction；Filter / Prune（内容选择） | 分段读长文，学习保留、丢弃并覆写有限文本记忆。 | 有限记忆可以支持跨窗口的信息处理。 |
+| TaskMem<sup class="citation"><a href="#ref-16" aria-label="参考文献 16">[16]</a></sup> | Filter / Prune（内容选择）；Compaction（观察→记忆） | 根据近期任务反馈，调整流式视频的记忆生成策略。 | 保留内容可随任务变化，仍需兼顾未来未知需求。 |
+| M3-Agent<sup class="citation"><a href="#ref-17" aria-label="参考文献 17">[17]</a></sup> | Offloading & Retrieval；Compaction（观察→记忆） | 将视听观察组织为结构化外部记忆，按指令多轮检索。 | 记忆组织与检索可配合使用，加工仍可能丢失细节。 |
+| S³Gym<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a></sup> | Compaction（对照研究） | 在文本游戏中比较摘要、原始历史等经验保留方式。 | 摘要有利于复用策略，精确状态可能更需要原始历史。 |
+
+</div>
+
+这里的内容选择指生成记忆时保留或丢弃信息；“观察→记忆”指将观察提炼为记忆，与交互历史摘要有所区别。一个可能的迭代方向是由 harness 提供读写、压缩与检索接口，由模型学习使用策略，并按信息类型选择保留形式。
+
+这些结果来自工具交互、长文／视频 QA 与文本游戏，向通用 coding agent 迁移仍需验证。
+
+## 3. Sub-tasks Management
+
+[第 2 节](#2-context-management) 的方法可以减少 context 占用，但无法消除窗口上限：执行持续产生新信息，完整历史终会超出有限窗口；摘要式压缩会舍弃细节。
+
+对于工作量或搜索空间较大的任务，可以进一步拆分任务，让不同执行分别维护局部 context，通过必要的交接与结果汇总推进整体目标。例如：
+
+- **长文献翻译**：按章节完成识别与翻译，再统一校验全文的术语一致性。
+- **Auto-research**：围绕研究目标反复提出假设、运行实验与分析结果，将每轮实验作为子任务，通过实验记录衔接后续探索。
+- **Feature-dev**：在一个大型代码库中进行架构调整，设计 research、design、plan、implementation 等环节。
+
+本节沿用 [1.5](#15-sub-tasks) 的三类方式，比较逐轮启动 agent、主 agent 委派 sub-agent，以及上层多 agent 调度，关注任务怎样拆分、交接与汇总。
+
+这些方式也可以按 workflow 组织，预先约定阶段、交付物与验收条件。<sup class="citation"><a href="#ref-19" aria-label="参考文献 19">[19]</a></sup> 各阶段可由主 agent 委派 sub-agent 完成，也可由团队中的不同角色接续执行。
+
+### 3.1 Iterative Agent Runs
+
+Ralph loop 每轮启动一个新 agent，通过文件与代码产物承接进度。<sup class="citation"><a href="#ref-7" aria-label="参考文献 7">[7]</a></sup>
+
+<SvgDiagram src={agentRalphLoop} caption="Ralph loop" height={464} />
+
+- **执行**：从 `prd.md` 选择最高优先级的未完成项，在新 context 中实施、检查。
+- **交接**：更新任务状态、`progress.md` 与 Git 记录，再启动下一轮；全部完成或达到迭代上限时退出。
+
+### 3.2 Sub-agent Delegation
+
+以 Claude Code 为例，主 agent 通过工具委派局部工作，sub-agent 在独立 context 中执行并返回结果。<sup class="citation"><a href="#ref-8" aria-label="参考文献 8">[8]</a></sup> Superpowers 等 skills 可以进一步约定如何规划、执行与评审。<sup class="citation"><a href="#ref-20" aria-label="参考文献 20">[20]</a></sup>
+
+<SvgDiagram src={agentSubagentWorkflow} caption="Plan, delegate & review" height={528} />
+
+- **Plan**：`writing-plans` 将需求拆成可独立验收的任务，明确输入输出、修改位置与验证方式。
+- **Execute**：`subagent-driven-development` 为每项任务启动新的实现 sub-agent，由主 agent 提供当前任务所需的 context。
+- **Review**：实现后委派独立 sub-agent 检查规格与代码质量，修正后推进下一项，最后再做整体评审。
+
+Skill 约定协作流程，harness 提供启动、context 隔离与结果返回能力。
+
+### 3.3 Multi-agent Orchestration
+
+以 Multica 的 squad 为例，团队可由不同侧重点的 agent 组成。下图示意 Lead、Deep-researcher、Planner 与 Executor 的分工：
+
+<SvgDiagram src={agentMulticaTeam} caption="Multica team coordination" height={736} />
+
+- **角色配置**：各 agent 可分别选择 harness、模型与初始提示词，使调研、规划、执行各有侧重。<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>
+- **团队协调**：在这个配置中，用户只与 Lead 交流；团队提示词约定成员职责、路由与交付规范，由 Lead 分派并汇总。<sup class="citation"><a href="#ref-22" aria-label="参考文献 22">[22]</a></sup>
+- **执行交接**：各角色维护自己的会话，经 issue、评论与执行记录交接。整体任务可跨多次执行延续。<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>
+
+成员可在支持相应 skills 与 sub-agent 的编码工具中，用 Superpowers 执行局部 plan；Multica 承担跨会话的分派与记录。
+
+作为对照，DeepSeek 的 Super-agent 将统一交互与跨任务协调交给 Router，具体任务交给 Worker。<sup class="citation"><a href="#ref-23" aria-label="参考文献 23">[23]</a></sup> 公开原型默认要求 Router 只做路由、不做技术决策，职责比本文设想的 Lead 更窄。<sup class="citation"><a href="#ref-24" aria-label="参考文献 24">[24]</a></sup>
+
+<div class="table-scroll" role="region" aria-label="Sub-agent、Lead 团队与 Super-agent 对比" tabIndex={0}>
+
+| 维度 | [Sub-agent Delegation](#32-sub-agent-delegation) | [Lead 团队（本文示例）](#33-multi-agent-orchestration) | [Super-agent（原型默认）](https://github.com/deepseek-ai/dsh-superagent-prototype) |
+| --- | --- | --- | --- |
+| 谁来协调 | 主 agent 在会话内拆分、委派与汇总。 | Lead 跨会话组织不同角色。 | Router 协调跨任务，Worker 推进具体任务。 |
+| 技术决策 | 主 agent 可讨论方案，也可委派分析。 | Lead 可参与架构讨论与决策，再委派成员。 | Router 不做技术决策，交给 Worker。 |
+| 角色与配置 | 可配置职责、模型与提示词，依托宿主 harness。 | 各角色可分别配置 harness、模型与提示词。 | 默认分为 Router / Worker；Worker 内仍可用 sub-agent。 |
+| Context | 子 agent 独立执行，向主 agent 返回结果。 | 各角色维护会话，Lead 汇总所需信息。 | Router 保留路由信息，任务细节由 Worker 维护。 |
+| 如何交接 | 工具调用下发任务，返回结论与产物。 | Issue、评论与执行记录连接多次执行。 | 事件与 Ticket 记录连接路由和执行，后续事件可直达 Worker。 |
+| 任务生命周期 | 围绕主会话的局部任务，可追问或恢复。 | 可跨会话延续、重试或更换执行者。 | 持久任务随事件继续推进，执行会话可恢复或重建。 |
+
+</div>
+
+Router 可以把架构讨论交给 Worker 继续处理，具体推理由 Worker 承担。上述差异是职责与编排约定；sub-agent 也属于广义的多 agent 系统，各种方式可以串行、并行或嵌套使用。
+
+### 3.4 Insights
+
+前述机制留下三个值得继续迭代的设计问题：
+
+- **Task Boundaries**：依据子任务间的依赖关系与可验收产物定义边界，并明确 context 的保留、交付与按需取回方式。任务边界也是信息交接的边界。
+- **Coordinator Responsibilities**：分别定义路由、规划、技术决策与验收职责，再决定协调者需要掌握哪些信息。Lead 的参与深度需要结合任务评估。
+- **Adaptive Orchestration**：将任务划分、参与者、执行顺序与停止条件作为可优化的策略，通过执行反馈调整，并同时衡量质量、成本与端到端耗时。
+
+下表按对上述设计问题的直接支撑程度排序，保留协作收益、协调职责与编排优化的代表性工作：
+
+<div class="table-scroll" role="region" aria-label="任务拆分与多 agent 编排研究对照" tabIndex={0}>
+
+| 工作 | 对应设计问题 | 机制与证据 | 适用边界 |
+| --- | --- | --- | --- |
+| Towards a Science of Scaling Agent Systems<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup> | Task Boundaries；Adaptive Orchestration | 同预算的单／多 agent 对照显示，协作收益随任务结构与编排方式变化。 | 受测任务与固定预算下的架构对照，未验证最优子任务接口。 |
+| Magentic-One<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a></sup> | Coordinator Responsibilities | 协调器维护事实、计划与进度并重规划；通用人工智能助手基准（General AI Assistants，GAIA）消融中，替换为仅选择下一发言者的协调器后性能下降。 | 同时移除了多项协调机制，不能单独归因于“理解更多技术细节”。 |
+| LAMaS（v2）<sup class="citation"><a href="#ref-27" aria-label="参考文献 27">[27]</a></sup> | Adaptive Orchestration | 训练时优化关键路径，运行时根据部分执行状态删减后续交互，以降低延迟。 | 在预定义算子库与四个推理／代码基准上验证，通用任务调度仍待评估。 |
+| AFlow<sup class="citation"><a href="#ref-28" aria-label="参考文献 28">[28]</a></sup> | Adaptive Orchestration | 用执行反馈与蒙特卡洛树搜索（Monte Carlo Tree Search，MCTS）搜索、修改代码化工作流，在多项基准上改善结果。 | 主要是离线搜索后部署，不等同于单次执行中的实时调度。 |
+
+</div>
+
+一个可能的迭代方向是由 harness 提供结构化任务、信息交接与验收接口，让模型学习何时拆分、委派、继续或停止。离线工作流优化、运行时控制与通用任务调度仍需分别验证。
+
+## 4. Emerging Harness Patterns
+
+前两节讨论 context 与子任务的管理。本节进一步关注持续执行、流程控制与能力组合：目标如何跨多轮延续，执行如何交给程序编排，以及 harness 本身如何按需组合。这些方式可以一起使用。
+
+### 4.1 Always-on Agents
+
+Always-on agent 围绕持续目标，在用户消息、定时任务或外部事件到来时继续工作。目标与状态跨轮保留，每轮按需组装有限的 context。
+
+以 Grok Bot 为例，Lee Robinson 的讲义展示了三个关键设计：<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>
+
+- **按事件唤醒**：消息、routine 或后台任务完成后启动一轮执行，恢复状态，并在执行中逐步保存进度。
+- **状态与计算分离**：会话、记忆与任务安排持久保存在服务端；空闲时 agent 进程停止，云端电脑可休眠，在需要工具时恢复。
+- **持续可交互**：主 agent 将耗时工作交给 helper，继续与用户交流、接受调整；通过发送工具主动通知用户，也可以保持安静。
+
+<SvgDiagram src={agentAlwaysOn} caption="Always-on execution cycle" height={600} />
+
+DeepSeek Harness 则展示了基础机制与上层应用两个层次。Super-agent 的公开原型是基于它构建的应用 bundle：<sup class="citation"><a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>
+
+- **基础机制（goal）**：在同一 session 保存目标、状态与轮数上限，启用续轮后在空闲时继续推进。<sup class="citation"><a href="#ref-31" aria-label="参考文献 31">[31]</a>, <a href="#ref-32" aria-label="参考文献 32">[32]</a></sup>
+- **应用编排（Super-agent）**：用 Ticket 承接任务，通过多次 Assignment 交给 Worker；订阅事件与后台完成通知使任务继续推进。<sup class="citation"><a href="#ref-33" aria-label="参考文献 33">[33]</a>, <a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>
+
+这些机制仍有明确限制：
+
+- **保存状态不等于恢复执行**：goal 在会话恢复后需显式重新启用续轮；Super-agent 进程重启会终止原有后台工作，随后由恢复执行承接。<sup class="citation"><a href="#ref-32" aria-label="参考文献 32">[32]</a>, <a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>
+- **自动续轮不等于可靠验收**：goal 没有独立的完成验证器，轮数上限也不约束总 token 或费用。<sup class="citation"><a href="#ref-31" aria-label="参考文献 31">[31]</a></sup>
+
+因此需要分别设计**任务状态、唤醒条件与完成判据**。[Session 管理](#16-session)连接多次执行，调度与验收决定何时继续或结束。
+
+### 4.2 Workflows
+
+Workflow 将阶段、依赖与结果汇总写成程序，阶段内仍可由 agent 自主推理。DeepSeek Harness 进一步允许模型通过 `workflow` 工具生成并运行 JavaScript 编排脚本：<sup class="citation"><a href="#ref-35" aria-label="参考文献 35">[35]</a></sup>
+
+- **生成流程**：模型定义子任务、执行顺序与汇总逻辑。
+- **运行流程**：脚本通过 `agent()`、`parallel()`、`pipeline()` 等接口调用 sub-agent，处理并行与依赖。
+- **消费结果**：主 agent 接收脚本返回的汇总值，子任务的完整轨迹留在各自 context 中。
+
+前台调用等待完成；后台调用先返回任务标识，完成后通知。
+
+例如，一次 code review 可以按不同维度并行审查，再汇总问题与证据，由主 agent 判断：
+
+<SvgDiagram src={agentModelWorkflow} caption="Model-authored review workflow" height={640} />
+
+同样的方式可用于批量迁移或多角度调研。若接入多 agent 团队，也可由适配接口将步骤交给不同角色：流程代码负责依赖与交接，角色负责局部判断。
+
+DeepSeek 当前的 workflow 仍有两项限制：
+
+- **恢复能力**：脚本与中间结果没有 checkpoint，进程重启后不能从中断点接续。<sup class="citation"><a href="#ref-36" aria-label="参考文献 36">[36]</a></sup>
+- **预算控制**：并发与子 agent 数量限制不等于总 token 预算；运行时也没有内置的全程耗时上限，需由调用方约束。<sup class="citation"><a href="#ref-36" aria-label="参考文献 36">[36]</a>, <a href="#ref-37" aria-label="参考文献 37">[37]</a></sup>
+
+Cloudflare Dynamic Workflows 展示了持久化执行的方向：动态加载模型生成的流程，按步骤重试、等待事件并恢复执行。<sup class="citation"><a href="#ref-38" aria-label="参考文献 38">[38]</a></sup> 后台运行、故障恢复与预算控制需要分别设计。
+
+### 4.3 Composable Harnesses
+
+Harness 的设计空间还包括：哪些机制固定，哪些允许组合与替换。DeepSeek Harness 的 Everything is a Plugin 将插件边界扩展到模型适配器、工具注册、session log 与 agent loop，并通过配置组合。<sup class="citation"><a href="#ref-39" aria-label="参考文献 39">[39]</a></sup>
+
+- **组合能力**：按任务选择工具、context 策略与执行环境。
+- **替换机制**：通过接口更换模型、存储或 loop 实现。
+- **扩展行为**：通过生命周期事件接入策略。Pi extensions 也支持工具拦截、context 注入与 compaction 定制。<sup class="citation"><a href="#ref-40" aria-label="参考文献 40">[40]</a></sup>
+
+插件可通过 event sourcing 共享可重建的状态：将已发生的事实按顺序追加到 Session 日志，再通过投影（projection）计算当前状态。以目标更新为例，目标服务写入 `goal/change`，续轮插件读取目标状态，界面获取对应视图；恢复时可重放历史重建状态。<sup class="citation"><a href="#ref-41" aria-label="参考文献 41">[41]</a>, <a href="#ref-42" aria-label="参考文献 42">[42]</a></sup>
+
+<SvgDiagram src={agentPluginEvents} caption="Plugin coordination through session events" height={600} />
+
+图中箭头表示一次信息流，不代表插件间的通信白名单。Session 日志用于状态重建，`agent/*`、`tools/*` 等即时事件另用于运行时扩展；重放历史不自动重跑工具。<sup class="citation"><a href="#ref-39" aria-label="参考文献 39">[39]</a></sup>
+
+这套设计已有服务依赖、事件类型与作用域过滤，但仍以**同进程的可信插件**为前提。需要区分两类限制：
+
+- **隔离边界**：作用域主要控制注册可见性，不提供插件沙箱或强权限隔离。例如，持有 Session 的插件仍可能写入伪造的目标事件。<sup class="citation"><a href="#ref-43" aria-label="参考文献 43">[43]</a>, <a href="#ref-31" aria-label="参考文献 31">[31]</a></sup>
+- **协作约束**：开放事件订阅与多个 hooks 的执行顺序可能形成隐式依赖。这是从通信机制推导出的组合风险，不能仅凭类型检查排除。
+
+因此，值得迭代的是明确事件的读写职责、可见范围与冲突处理，并验证插件组合后的行为；接入不可信插件时，还需额外设计隔离边界。
+
+## 5. Conclusion
+
+Harness 的核心设计问题，是在有限 context 与执行预算下，组织信息、任务和状态：
+
+- **信息管理**：按任务选择保留、压缩与取回的内容，并评估信息损失的影响。见 [2.3](#23-insights)。
+- **任务组织**：明确任务边界、协调职责与交接方式，结合收益与开销选择编排策略。见 [3.4](#34-insights)。
+- **持续执行与组合**：将目标延续、流程编排与插件组合配合使用，同时明确恢复、预算与协作边界。见[第 4 节](#4-emerging-harness-patterns)。
+
+具体取舍应由任务需求与评估结果决定，并同时衡量质量、成本、耗时与可靠性。
+
+## Epilogue: On Recursive Self-Improvement
+
+Lilian Weng 将 context、workflow、harness 代码与模型权重的优化纳入递归式自我改进（Recursive Self-Improvement，RSI）。<sup class="citation"><a href="#ref-44" aria-label="参考文献 44">[44]</a></sup> 本文对 RSI 持怀疑态度：缺少明确的优化对象与验收标准，它就容易变成“某些团队做了什么，什么就是 RSI”的标签，无法指明迭代方向。
+
+在 harness 范围内，目标可以具体为：用模型承担人类在仓库中的架构设计、功能开发、实验与回归验证。已有方法包括：
+
+- **代码搜索与演化**：DGM 冻结模型权重，让 agent 修改自身代码，维护候选档案并通过下游评估选择探索路径。<sup class="citation"><a href="#ref-45" aria-label="参考文献 45">[45]</a></sup>
+- **Harness 与后训练结合**：SIA 按执行反馈选择修改 harness 或通过强化学习更新权重，两类收益需分别归因。<sup class="citation"><a href="#ref-46" aria-label="参考文献 46">[46]</a></sup>
+- **运行中的组织调整**：Evolving Agent Teams 由 Supervisor 调整角色、协作协议与知识管理，针对当前搜索过程，不直接等同于改进通用 harness。<sup class="citation"><a href="#ref-47" aria-label="参考文献 47">[47]</a></sup>
+
+HarnessDev 已评估 harness 的创建与演化，并区分开发反馈与冻结后的隐藏任务；实验中，收益向隐藏任务及其他执行模型的迁移仍不稳定。<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a></sup> 本文质疑的是，现有评估能否充分定义“好的 harness”，并回答：
+
+- **优化目标**：在什么模型与预算下，如何权衡成功率、费用、延迟与长期维护成本？
+- **泛化与回归**：冻结改动后，未参与搜索的任务、其他模型与已有功能表现如何？平均分是否掩盖了局部退化？
+- **持续改进**：多轮收益能否累积？是否过拟合评估器，或依赖不断增加的搜索与训练成本？
+
+在这些问题明确之前，RSI 可能只是 continuous learning 的另一个更酷的名字。
+
+## References
+
+论文与文章标发表年份；项目及能力文档标对应项目或能力首次公开的年份。
+
+- <span id="ref-1">[1]</span> [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent) (2025)
+- <span id="ref-2">[2]</span> [Pi](https://pi.dev/docs/latest/cli#tools) (2025)
+- <span id="ref-3">[3]</span> [Codex harness](https://developers.openai.com/blog/codex-as-a-platform) (2026)
+- <span id="ref-4">[4]</span> [Claude Code tools](https://code.claude.com/docs/en/how-claude-code-works#tools) (2025)
+- <span id="ref-5">[5]</span> [deepseek-harness](https://deepseek-harness.github.io/deepseek-harness/en/reference/) (2026)
+- <span id="ref-6">[6]</span> [SayCan](https://say-can.github.io/) (2022)
+- <span id="ref-7">[7]</span> [Ralph](https://github.com/snarktank/ralph) (2026)
+- <span id="ref-8">[8]</span> [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) (2025)
+- <span id="ref-9">[9]</span> [Multica](https://multica.ai/docs/how-multica-works) (2026)
+- <span id="ref-10">[10]</span> [The Context Tax: When to Compact Your Coding Agent](https://langwatch.ai/blog/context-tax-when-to-compact) (2026)
+- <span id="ref-11">[11]</span> [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (2025)
+- <span id="ref-12">[12]</span> [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context) (2025)
+- <span id="ref-13">[13]</span> [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) (2025)
+- <span id="ref-14">[14]</span> [SUPO](https://arxiv.org/abs/2510.06727) (2025)
+- <span id="ref-15">[15]</span> [MemAgent](https://arxiv.org/abs/2507.02259) (2026)
+- <span id="ref-16">[16]</span> [TaskMem](https://arxiv.org/abs/2605.31075) (2026)
+- <span id="ref-17">[17]</span> [M3-Agent](https://arxiv.org/abs/2508.09736) (2025)
+- <span id="ref-18">[18]</span> [S³Gym](https://arxiv.org/abs/2608.31100) (2026)
+- <span id="ref-19">[19]</span> [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (2024)
+- <span id="ref-20">[20]</span> [Superpowers](https://github.com/obra/superpowers) (2025)
+- <span id="ref-21">[21]</span> [Multica agents](https://multica.ai/docs/agents) (2026)
+- <span id="ref-22">[22]</span> [Multica squads](https://multica.ai/docs/squads) (2026)
+- <span id="ref-23">[23]</span> [Super-agent 设计探索：迈向更自主的 Agent 系统](https://mp.weixin.qq.com/s/zoS7GlReWPhfCjENGxXCdg) (2026)
+- <span id="ref-24">[24]</span> [Super-agent prompts](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/004-prompts.md) (2026)
+- <span id="ref-25">[25]</span> [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296v3) (2025)
+- <span id="ref-26">[26]</span> [Magentic-One](https://arxiv.org/abs/2411.04468) (2024)
+- <span id="ref-27">[27]</span> [LAMaS](https://arxiv.org/abs/2601.10560v2) (2026)
+- <span id="ref-28">[28]</span> [AFlow](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5492ecbce4439401798dcd2c90be94cd-Abstract-Conference.html) (2025)
+- <span id="ref-29">[29]</span> [How always-on agents work](https://drive.google.com/file/d/1b8WiBk_lcB3ue-jZMLijSUMLj6SDiF6Z/view) (2026)
+- <span id="ref-30">[30]</span> [Super-agent prototype](https://github.com/deepseek-ai/dsh-superagent-prototype) (2026)
+- <span id="ref-31">[31]</span> [DeepSeek Harness goal](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal/README.md) (2026)
+- <span id="ref-32">[32]</span> [DeepSeek Harness goal round driver](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal-round-driver/README.md) (2026)
+- <span id="ref-33">[33]</span> [Super-agent domain model](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/001-domain.md) (2026)
+- <span id="ref-34">[34]</span> [Super-agent execution](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/003-execution.md) (2026)
+- <span id="ref-35">[35]</span> [DeepSeek Harness workflow tool](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/tool-workflow/README.md) (2026)
+- <span id="ref-36">[36]</span> [DeepSeek Harness workflow capability](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow/README.md) (2026)
+- <span id="ref-37">[37]</span> [DeepSeek Harness workflow runtime](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/workflow/workflow-ptc/README.md) (2026)
+- <span id="ref-38">[38]</span> [Dynamic Workflows](https://blog.cloudflare.com/dynamic-workflows/) (2026)
+- <span id="ref-39">[39]</span> [DeepSeek Harness architecture](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md) (2026)
+- <span id="ref-40">[40]</span> [Pi extensions](https://pi.dev/docs/latest/extensions) (2025)
+- <span id="ref-41">[41]</span> [DeepSeek Harness session log](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session/README.md) (2026)
+- <span id="ref-42">[42]</span> [DeepSeek Harness session projections](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/session/session-projection/README.md) (2026)
+- <span id="ref-43">[43]</span> [DeepSeek Harness scoped registration](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/scope/README.md) (2026)
+- <span id="ref-44">[44]</span> [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) (2026)
+- <span id="ref-45">[45]</span> [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (2025)
+- <span id="ref-46">[46]</span> [SIA: Self Improving AI with Harness & Weight Updates](https://arxiv.org/abs/2605.27276) (2026)
+- <span id="ref-47">[47]</span> [Evolving Agent Teams](https://arxiv.org/html/2610.36848v1) (2026)
+- <span id="ref-48">[48]</span> [HarnessDev](https://arxiv.org/abs/2609.01437) (2026)

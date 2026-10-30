@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model-authored review workflow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f5;
+      --ink: #141413;
+      --muted: #5e5d59;
+      --clay: #a94f2c;
+      --tint: #f6e9e1;
+      --rule: #d1cfc5;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+    main { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 24px; }
+    figure { min-width: 0; max-width: 100%; margin: 0; }
+    .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; font-family: var(--sans); }
+    svg text { fill: var(--ink); }
+    .name { font-size: 20px; font-weight: 600; }
+    .note { font-size: 16px; fill: var(--muted); }
+    .arrow-label { font-size: 14px; fill: var(--muted); }
+    .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+    .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+    .route { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .mask { fill: var(--paper); }
+    .rule { stroke: var(--rule); }
+    figcaption { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+    @media (max-width: 700px) { main { padding: 12px; } }
+    @media print {
+      main { max-width: none; padding: 0; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main><figure>
+    <div class="diagram-container" tabindex="0" role="region" aria-label="Model-authored review workflow; scroll horizontally on narrow screens">
+      <svg viewBox="0 0 960 640" width="960" height="640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-model-workflow-title agent-model-workflow-desc" lang="zh-CN">
+        <title id="agent-model-workflow-title">Model-authored review workflow</title>
+        <desc id="agent-model-workflow-desc">收到代码审查请求后，模型生成编排脚本，运行时依脚本并行委派三个独立 context 的 sub-agent，收集结果并返回汇总值，主 agent 据此判断。</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker>
+        </defs>
+        <rect width="960" height="640" fill="#faf9f5"/>
+
+        <path data-edge="request-script" class="route" d="M224 100 H288" marker-end="url(#arrow)"/>
+        <path data-edge="correctness" class="route" d="M384 152 V200 Q384 208 376 208 H192 Q184 208 184 216 V280" marker-end="url(#arrow)"/>
+        <path data-edge="security" class="route" d="M480 152 V280" marker-end="url(#arrow)"/>
+        <path data-edge="coverage" class="route" d="M576 152 V200 Q576 208 584 208 H768 Q776 208 776 216 V280" marker-end="url(#arrow)"/>
+        <path data-edge="collect-correctness" class="route" d="M184 376 V408 Q184 416 192 416 H376 Q384 416 384 424 V464" marker-end="url(#arrow)"/>
+        <path data-edge="collect-security" class="route" d="M480 376 V464" marker-end="url(#arrow)"/>
+        <path data-edge="collect-coverage" class="route" d="M776 376 V408 Q776 416 768 416 H584 Q576 416 576 424 V464" marker-end="url(#arrow)"/>
+        <path data-edge="return-summary" class="route" d="M672 508 H736" marker-end="url(#arrow)"/>
+
+        <g class="arrow-label" text-anchor="middle">
+          <rect class="mask" x="604" y="174" width="128" height="24"/>
+          <text x="668" y="192">按脚本并行执行</text>
+        </g>
+
+        <g data-node-id="request" text-anchor="middle">
+          <rect class="node" x="40" y="48" width="184" height="104" rx="20"/>
+          <text class="name" x="132" y="90">收到代码改动</text>
+          <text class="note" x="132" y="122">Code review 请求</text>
+        </g>
+        <g data-node-id="script" text-anchor="middle">
+          <rect class="focal" x="288" y="48" width="384" height="104" rx="6"/>
+          <text class="name" x="480" y="90">模型生成编排脚本</text>
+          <text class="note" x="480" y="122">定义并行任务与结果汇总</text>
+        </g>
+        <g data-node-id="correctness" text-anchor="middle">
+          <rect class="node" x="64" y="280" width="240" height="96" rx="6"/>
+          <text class="name" x="184" y="320">正确性审查</text>
+          <text class="note" x="184" y="350">Sub-agent · 独立 context</text>
+        </g>
+        <g data-node-id="security" text-anchor="middle">
+          <rect class="node" x="360" y="280" width="240" height="96" rx="6"/>
+          <text class="name" x="480" y="320">安全性审查</text>
+          <text class="note" x="480" y="350">Sub-agent · 独立 context</text>
+        </g>
+        <g data-node-id="coverage" text-anchor="middle">
+          <rect class="node" x="656" y="280" width="240" height="96" rx="6"/>
+          <text class="name" x="776" y="320">测试覆盖审查</text>
+          <text class="note" x="776" y="350">Sub-agent · 独立 context</text>
+        </g>
+        <g data-node-id="aggregate" text-anchor="middle">
+          <rect class="node" x="288" y="464" width="384" height="88" rx="6"/>
+          <text class="name" x="480" y="500">脚本收集与汇总结果</text>
+          <text class="note" x="480" y="530">返回筛选后的问题与证据</text>
+        </g>
+        <g data-node-id="decision" text-anchor="middle">
+          <rect class="node" x="736" y="464" width="184" height="88" rx="20"/>
+          <text class="name" x="828" y="500">主 Agent 判断</text>
+          <text class="note" x="828" y="530">消费汇总结果</text>
+        </g>
+        <line class="rule" x1="40" y1="588" x2="920" y2="588"/>
+        <text class="note" x="40" y="620">子任务轨迹保留在各自 context，主 agent 接收脚本返回值</text>
+      </svg>
+    </div>
+    <figcaption>Model-authored review workflow</figcaption>
+  </figure></main>
+</body>
+</html>

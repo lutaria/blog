@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Always-on execution cycle</title><style>
+      :root {
+        color-scheme: light;
+        --paper: #faf9f5;
+        --ink: #141413;
+        --muted: #5e5d59;
+        --clay: #a94f2c;
+        --tint: #f6e9e1;
+        --rule: #d1cfc5;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+      main { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 24px; }
+      figure { min-width: 0; max-width: 100%; margin: 0; }
+      .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+      svg { display: block; width: 100%; min-width: 960px; font-family: var(--sans); }
+      svg text { fill: var(--ink); }
+      .section-name { font-size: 22px; font-weight: 600; }
+      .name { font-size: 20px; font-weight: 600; }
+      .note { font-size: 16px; fill: var(--muted); }
+      .arrow-label, .legend, .scope-label { font-size: 14px; fill: var(--muted); }
+      .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+      .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+      .scope { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 5; }
+      .route { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+      .return { stroke-dasharray: 5 5; }
+      .mask { fill: var(--paper); }
+      .rule { stroke: var(--rule); }
+      figcaption { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+      .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+      @media (max-width: 700px) { main { padding: 12px; } }
+      @media print {
+        main { max-width: none; padding: 0; }
+        .diagram-container { overflow-x: visible; }
+        svg { min-width: 0; }
+      }
+    
+      .scope-name { font-size: 16px; font-weight: 600; fill: var(--muted); }
+</style></head>
+<body><main><figure><div class="diagram-container" tabindex="0" role="region" aria-label="Always-on execution cycle; scroll horizontally on narrow screens"><svg viewBox="0 0 960 600" width="960" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-always-on-title agent-always-on-desc" lang="zh-CN">
+<title id="agent-always-on-title">Always-on execution cycle</title>
+<desc id="agent-always-on-desc">消息、定时任务或外部事件唤醒 agent，恢复会话并构造 context 后执行一轮，保存进度与后续安排，再等待新信号。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker></defs>
+<rect width="960" height="600" fill="#faf9f5"/>
+<path data-edge="wake" class="route" d="M384 112 H544" marker-end="url(#arrow)"/>
+<path data-edge="run" class="route" d="M708 160 V232" marker-end="url(#arrow)"/>
+<path data-edge="save" class="route" d="M708 328 V416" marker-end="url(#arrow)"/>
+<path data-edge="wait" class="route" d="M544 464 H384" marker-end="url(#arrow)"/>
+<path data-edge="next" class="route" d="M224 416 V160" marker-end="url(#arrow)"/>
+<g class="arrow-label"><rect class="mask" x="240" y="268" width="112" height="24"/><text x="248" y="286">下次唤醒</text></g>
+<g data-node="wake" text-anchor="middle">
+<rect class="node" x="64" y="64" width="320" height="96" rx="20"/>
+<text class="name" x="224" y="104">收到唤醒信号</text>
+<text class="note" x="224" y="132">消息 · 定时任务 · 外部事件</text>
+</g>
+<g data-node="restore" text-anchor="middle">
+<rect class="node" x="544" y="64" width="328" height="96" rx="6"/>
+<text class="name" x="708" y="104">恢复 session</text>
+<text class="note" x="708" y="132">读取相关状态，组装有限 context</text>
+</g>
+<g data-node="execute" text-anchor="middle">
+<rect class="focal" x="544" y="232" width="328" height="96" rx="6"/>
+<text class="name" x="708" y="272">执行一轮 agent loop</text>
+<text class="note" x="708" y="300">按 workflow 或模型决策推进</text>
+</g>
+<g data-node="save" text-anchor="middle">
+<rect class="node" x="544" y="416" width="328" height="96" rx="6"/>
+<text class="name" x="708" y="456">保存进度与后续安排</text>
+<text class="note" x="708" y="484">执行中逐步保存，本轮结束时更新待办</text>
+</g>
+<g data-node="wait" text-anchor="middle">
+<rect class="node" x="64" y="416" width="320" height="96" rx="20"/>
+<text class="name" x="224" y="456">本轮结束，等待新信号</text>
+<text class="note" x="224" y="484">已完成或取消的任务记录为结束</text>
+</g>
+<line class="rule" x1="40" y1="548" x2="920" y2="548"/>
+<text class="legend" x="480" y="576" text-anchor="middle">示意：会话与任务状态跨轮保留，每轮按需构造 context；等待期间无需持续调用模型。</text>
+</svg></div><figcaption>Always-on execution cycle</figcaption></figure></main></body></html>

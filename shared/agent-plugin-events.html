@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plugin coordination through session events</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f5;
+      --ink: #141413;
+      --muted: #5e5d59;
+      --clay: #a94f2c;
+      --tint: #f6e9e1;
+      --rule: #d1cfc5;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+    main { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 24px; }
+    figure { min-width: 0; max-width: 100%; margin: 0; }
+    .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; font-family: var(--sans); }
+    svg text { fill: var(--ink); }
+    .name { font-size: 20px; font-weight: 600; }
+    .note { font-size: 16px; fill: var(--muted); }
+    .arrow-label, .technical { font-size: 14px; fill: var(--muted); }
+    .technical { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+    .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+    .route { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .restore { stroke-dasharray: 5 4; stroke-width: 1.2; }
+    .mask { fill: var(--paper); }
+    .rule { stroke: var(--rule); }
+    figcaption { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+    @media (max-width: 700px) { main { padding: 12px; } }
+    @media print {
+      main { max-width: none; padding: 0; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main><figure>
+    <div class="diagram-container" tabindex="0" role="region" aria-label="Plugin coordination through session events; scroll horizontally on narrow screens">
+      <svg viewBox="0 0 960 600" width="960" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-plugin-events-title agent-plugin-events-desc" lang="zh-CN">
+        <title id="agent-plugin-events-title">Plugin coordination through session events</title>
+        <desc id="agent-plugin-events-desc">目标服务将状态变更追加到 Session 事件日志，投影根据新事件更新或根据历史重建目标状态，续轮插件与界面分别读取状态；持久化插件保存与恢复日志。</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker>
+        </defs>
+        <rect width="960" height="600" fill="#faf9f5"/>
+
+        <path data-edge="append-event" class="route" d="M288 128 H360" marker-end="url(#arrow)"/>
+        <path data-edge="persist" class="route" d="M600 104 H672" marker-end="url(#arrow)"/>
+        <path data-edge="restore" class="route restore" d="M672 160 H600" marker-end="url(#arrow)"/>
+        <path data-edge="project" class="route" d="M480 192 V328" marker-end="url(#arrow)"/>
+        <path data-edge="read-goal" class="route" d="M360 392 H288" marker-end="url(#arrow)"/>
+        <path data-edge="publish-view" class="route" d="M600 392 H672" marker-end="url(#arrow)"/>
+
+        <g class="arrow-label" text-anchor="middle">
+          <rect class="mask" x="292" y="94" width="64" height="24"/><text x="324" y="112">追加</text>
+          <rect class="mask" x="608" y="70" width="56" height="24"/><text x="636" y="88">保存</text>
+          <rect class="mask" x="608" y="170" width="56" height="24"/><text x="636" y="188">恢复</text>
+          <rect class="mask" x="496" y="244" width="112" height="28"/><text x="552" y="264">增量 / 重放</text>
+          <rect class="mask" x="292" y="358" width="64" height="24"/><text x="324" y="376">读取</text>
+          <rect class="mask" x="608" y="358" width="56" height="24"/><text x="636" y="376">视图</text>
+        </g>
+
+        <g data-node-id="goal-writer" text-anchor="middle">
+          <rect class="node" x="48" y="64" width="240" height="128" rx="6"/>
+          <text class="name" x="168" y="112">目标服务插件</text>
+          <text class="note" x="168" y="146">写入目标状态变更</text>
+        </g>
+        <g data-node-id="event-log" text-anchor="middle">
+          <rect class="focal" x="360" y="64" width="240" height="128" rx="6"/>
+          <text class="name" x="480" y="104">Session 事件日志</text>
+          <text class="note" x="480" y="134">按序追加，保留历史</text>
+          <text class="technical" x="480" y="164">goal/change</text>
+        </g>
+        <g data-node-id="persistence" text-anchor="middle">
+          <rect class="node" x="672" y="64" width="240" height="128" rx="6"/>
+          <text class="name" x="792" y="112">持久化插件</text>
+          <text class="note" x="792" y="146">保存日志 · 恢复历史</text>
+        </g>
+        <g data-node-id="goal-driver" text-anchor="middle">
+          <rect class="node" x="48" y="328" width="240" height="128" rx="6"/>
+          <text class="name" x="168" y="376">续轮插件</text>
+          <text class="note" x="168" y="410">读取目标，判断是否继续</text>
+        </g>
+        <g data-node-id="goal-projection" text-anchor="middle">
+          <rect class="node" x="360" y="328" width="240" height="128" rx="6"/>
+          <text class="name" x="480" y="368">目标状态投影</text>
+          <text class="note" x="480" y="398">从事件计算当前状态</text>
+          <text class="note" x="480" y="428">目标 · 阶段 · 已用轮数</text>
+        </g>
+        <g data-node-id="ui" text-anchor="middle">
+          <rect class="node" x="672" y="328" width="240" height="128" rx="6"/>
+          <text class="name" x="792" y="376">界面插件</text>
+          <text class="note" x="792" y="410">读取视图与变更通知</text>
+        </g>
+        <line class="rule" x1="48" y1="512" x2="912" y2="512"/>
+        <text class="note" x="48" y="552">虚线：恢复历史；重放用于重建状态，不自动重新执行工具</text>
+      </svg>
+    </div>
+    <figcaption>Plugin coordination through session events</figcaption>
+  </figure></main>
+</body>
+</html>

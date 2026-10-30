@@ -1,4 +1,5 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
@@ -19,11 +20,20 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = headings.filter((heading) => heading.depth === 2);
 const articlesHref = url('#articles');
+
+const toc: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const heading of headings) {
+  if (heading.depth !== 2 && heading.depth !== 3) continue;
+  if (heading.depth === 2 || toc.length === 0) {
+    toc.push({ heading, children: [] });
+  } else {
+    toc[toc.length - 1].children.push(heading);
+  }
+}
 ---
 <Layout title={`${post.data.title} · ${SITE_NAME}`} description={post.data.description}>
-  <div class="wrap">
+  <div class="article-shell">
     <article class="article-page" lang="en">
       <div class="article-col" data-pagefind-body>
         <a class="article-back" href={articlesHref} data-pagefind-ignore>All articles</a>
@@ -49,8 +59,17 @@ const articlesHref = url('#articles');
           <details class="toc-mobile" data-pagefind-ignore>
             <summary>On this page</summary>
             <ol>
-              {toc.map((heading) => (
-                <li lang="zh-CN"><a href={`#${heading.slug}`}>{heading.text}</a></li>
+              {toc.map(({ heading, children }) => (
+                <li lang="zh-CN">
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                  {children.length > 0 && (
+                    <ol class="toc-sub">
+                      {children.map((child) => (
+                        <li lang="zh-CN"><a href={`#${child.slug}`}>{child.text}</a></li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
               ))}
             </ol>
           </details>
@@ -65,11 +84,22 @@ const articlesHref = url('#articles');
       {toc.length > 0 && (
         <aside class="toc-desktop" aria-label="On this page" data-pagefind-ignore>
           <h2>On this page</h2>
-          <ol>
-            {toc.map((heading) => (
-              <li lang="zh-CN"><a href={`#${heading.slug}`}>{heading.text}</a></li>
-            ))}
-          </ol>
+          <div class="toc-scroll">
+            <ol>
+              {toc.map(({ heading, children }) => (
+                <li lang="zh-CN">
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                  {children.length > 0 && (
+                    <ol class="toc-sub">
+                      {children.map((child) => (
+                        <li lang="zh-CN"><a href={`#${child.slug}`}>{child.text}</a></li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
         </aside>
       )}
     </article>

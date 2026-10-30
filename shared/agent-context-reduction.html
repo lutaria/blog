@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Context reduction strategies</title>
+    <style>
+      /* Existing blog skin; fit canvas, with the presentation type ramp for reading. */
+      :root {
+        color-scheme: light;
+        --paper: #faf9f5;
+        --ink: #141413;
+        --muted: #5e5d59;
+        --clay: #a94f2c;
+        --tint: #f6e9e1;
+        --rule: #d1cfc5;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+      main { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 24px; }
+      figure { min-width: 0; max-width: 100%; margin: 0; }
+      .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+      svg { display: block; width: 100%; min-width: 960px; font-family: var(--sans); }
+      svg text { fill: var(--ink); }
+      .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+      .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+      .name { font-size: 16px; font-weight: 600; }
+      .note, .arrow-label, .legend { font-size: 12px; fill: var(--muted); }
+      .route { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+      .retrieval-route { stroke-dasharray: 5 5; }
+      .mask { fill: var(--paper); }
+      figcaption { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+      .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+      @media (max-width: 700px) { main { padding: 12px; } }
+      @media print {
+        main { max-width: none; padding: 0; }
+        .diagram-container { overflow-x: visible; }
+        svg { min-width: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <figure>
+        <div class="diagram-container" tabindex="0" role="region" aria-label="Context reduction flowchart; scroll horizontally on narrow screens">
+          <svg viewBox="0 0 960 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-context-reduction-title agent-context-reduction-desc" lang="zh-CN">
+            <title id="agent-context-reduction-title">Context reduction strategies</title>
+            <desc id="agent-context-reduction-desc">新信息与已有历史可以经过筛选裁剪、摘要压缩或外部存储来减少窗口占用，外部资料保留引用并在需要时取回相关片段，与其余保留信息一起供模型读取，这些方式可以组合使用。</desc>
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker>
+              <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#a94f2c"/></marker>
+              <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#a94f2c"/></marker>
+            </defs>
+            <rect width="960" height="960" fill="#faf9f5"/>
+
+            <!-- Each branch describes one part of the information, not a global exclusive mode. -->
+            <g class="route" marker-end="url(#arrow)">
+              <path data-edge="input-choice" d="M480 128 V176"/>
+              <path data-edge="choice-filter" d="M368 232 H200 Q192 232 192 240 V352"/>
+              <path data-edge="choice-compact" d="M480 288 V352"/>
+              <path data-edge="choice-offload" d="M592 232 H760 Q768 232 768 240 V352"/>
+              <path data-edge="filter-context" d="M192 464 V724 Q192 732 200 732 H288"/>
+              <path data-edge="compact-context" d="M480 464 V560 Q480 568 472 568 H424 Q416 568 416 576 V688"/>
+              <path data-edge="reference-context" d="M640 408 H632 Q624 408 624 416 V624 Q624 632 616 632 H552 Q544 632 544 640 V688"/>
+              <path data-edge="context-model" d="M480 776 V824"/>
+            </g>
+            <g class="route retrieval-route" marker-end="url(#arrow)">
+              <path data-edge="offload-retrieval" d="M768 464 V536"/>
+              <path data-edge="retrieval-context" d="M768 632 V724 Q768 732 760 732 H672"/>
+            </g>
+
+            <g class="arrow-label" text-anchor="middle">
+              <rect class="mask" x="200" y="264" width="144" height="28"/>
+              <text x="272" y="284">无需全部保留</text>
+              <rect class="mask" x="488" y="304" width="136" height="28"/>
+              <text x="556" y="324">只需关键状态</text>
+              <rect class="mask" x="776" y="264" width="140" height="28"/>
+              <text x="846" y="284">原文需可取回</text>
+              <rect class="mask" x="200" y="540" width="112" height="28"/>
+              <text x="256" y="560">保留部分</text>
+              <rect class="mask" x="392" y="496" width="80" height="28"/>
+              <text x="432" y="516">摘要</text>
+              <rect class="mask" x="516" y="500" width="100" height="28"/>
+              <text x="566" y="520">索引 / 引用</text>
+              <rect class="mask" x="776" y="488" width="100" height="28"/>
+              <text x="826" y="508">按需加载</text>
+            </g>
+
+            <g data-node-id="input" data-shape="start" text-anchor="middle">
+              <rect class="node" x="288" y="48" width="384" height="80" rx="20"/>
+              <text class="name" x="480" y="80">待处理的信息</text>
+              <text class="note" x="480" y="108">新输入 · 工具结果 · 已有历史</text>
+            </g>
+            <g data-node-id="choice" data-shape="decision" text-anchor="middle">
+              <path class="node" d="M480 176 592 232 480 288 368 232Z"/>
+              <text class="name" x="480" y="238">如何保留？</text>
+            </g>
+            <g data-node-id="filter" data-shape="action" text-anchor="middle">
+              <rect class="node" x="64" y="352" width="256" height="112" rx="6"/>
+              <text class="name" x="192" y="384">Filter / Prune</text>
+              <text class="note" x="192" y="416">仅加载相关内容</text>
+              <text class="note" x="192" y="440">裁剪已失效或冗余的信息</text>
+            </g>
+            <g data-node-id="compact" data-shape="action" text-anchor="middle">
+              <rect class="focal" x="352" y="352" width="256" height="112" rx="6"/>
+              <text class="name" x="480" y="384">Compaction</text>
+              <text class="note" x="480" y="416">用摘要替换较长历史</text>
+              <text class="note" x="480" y="440">保留目标、约束与任务进度</text>
+            </g>
+            <g data-node-id="offload" data-shape="action" text-anchor="middle">
+              <rect class="focal" x="640" y="352" width="256" height="112" rx="6"/>
+              <text class="name" x="768" y="384">Offloading</text>
+              <text class="note" x="768" y="416">原文保存在窗口外</text>
+              <text class="note" x="768" y="440">当前仅携带索引或引用</text>
+            </g>
+            <g data-node-id="retrieval" data-shape="action" text-anchor="middle">
+              <rect class="node" x="640" y="536" width="256" height="96" rx="6"/>
+              <text class="name" x="768" y="568">Retrieval</text>
+              <text class="note" x="768" y="596">需要时取回相关片段</text>
+              <text class="note" x="768" y="616">取回的内容重新占用窗口</text>
+            </g>
+            <g data-node-id="context" data-shape="action" text-anchor="middle">
+              <rect class="node" x="288" y="688" width="384" height="88" rx="6"/>
+              <text class="name" x="480" y="724">当前 Context</text>
+              <text class="note" x="480" y="752">保留内容 · 摘要 · 引用 · 取回片段</text>
+            </g>
+            <g data-node-id="model" data-shape="end" text-anchor="middle">
+              <rect class="node" x="352" y="824" width="256" height="64" rx="20"/>
+              <text class="name" x="480" y="862">供本轮模型读取</text>
+            </g>
+
+            <g class="legend">
+              <line x1="64" y1="916" x2="896" y2="916" stroke="#d1cfc5"/>
+              <path class="route" d="M64 940 H100"/>
+              <text x="112" y="944">保留信息</text>
+              <path class="route retrieval-route" d="M280 940 H316"/>
+              <text x="328" y="944">按需取回</text>
+              <text x="600" y="944">按信息选用，三种方式可组合</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Context reduction strategies</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

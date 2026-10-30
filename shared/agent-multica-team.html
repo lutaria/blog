@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Multica team coordination</title><style>
+      :root {
+        color-scheme: light;
+        --paper: #faf9f5;
+        --ink: #141413;
+        --muted: #5e5d59;
+        --clay: #a94f2c;
+        --tint: #f6e9e1;
+        --rule: #d1cfc5;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+      main { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 24px; }
+      figure { min-width: 0; max-width: 100%; margin: 0; }
+      .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+      svg { display: block; width: 100%; min-width: 960px; font-family: var(--sans); }
+      svg text { fill: var(--ink); }
+      .section-name { font-size: 22px; font-weight: 600; }
+      .name { font-size: 20px; font-weight: 600; }
+      .note { font-size: 16px; fill: var(--muted); }
+      .arrow-label, .legend, .scope-label { font-size: 14px; fill: var(--muted); }
+      .node { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+      .focal { fill: var(--tint); stroke: var(--clay); stroke-width: 1.5; }
+      .scope { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 5; }
+      .route { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+      .return { stroke-dasharray: 5 5; }
+      .mask { fill: var(--paper); }
+      .rule { stroke: var(--rule); }
+      figcaption { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+      .diagram-container:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+      @media (max-width: 700px) { main { padding: 12px; } }
+      @media print {
+        main { max-width: none; padding: 0; }
+        .diagram-container { overflow-x: visible; }
+        svg { min-width: 0; }
+      }
+    
+      .scope-name { font-size: 16px; font-weight: 600; fill: var(--muted); }
+
+      .config { font-size: 14px; fill: var(--muted); }
+      svg { height: auto; }
+</style></head>
+<body><main><figure><div class="diagram-container" tabindex="0" role="region" aria-label="Multica team coordination; scroll horizontally on narrow screens">
+<svg viewBox="0 0 960 736" width="960" height="736" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-multica-team-title agent-multica-team-desc" lang="zh-CN"><title id="agent-multica-team-title">Multica team coordination</title><desc id="agent-multica-team-desc">用户只与 Lead 交流，Lead 根据团队提示词协调 Deep-researcher、Planner 与 Executor；四个角色可分别配置 harness、模型和初始提示词，并通过 Multica 任务记录交接结果。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 8 3 0 6Z" fill="#5e5d59"/></marker></defs><rect width="960" height="736" fill="#faf9f5"/>
+<path data-edge="request" class="route" d="M240 104 H352" marker-end="url(#arrow)"/><path data-edge="answer" class="route return" d="M352 144 H240" marker-end="url(#arrow)"/><path data-edge="team-instructions" class="route" d="M720 144 H608" marker-end="url(#arrow)"/><path data-edge="research-task" class="route" d="M400 224 V304 Q400 312 392 312 H168 Q160 312 160 320 V448" marker-end="url(#arrow)"/><path data-edge="research-result" class="route return" d="M192 448 V352 Q192 344 200 344 H424 Q432 344 432 336 V224" marker-end="url(#arrow)"/><path data-edge="plan-task" class="route" d="M464 224 V448" marker-end="url(#arrow)"/><path data-edge="plan-result" class="route return" d="M496 448 V224" marker-end="url(#arrow)"/><path data-edge="execute-task" class="route" d="M560 224 V304 Q560 312 568 312 H792 Q800 312 800 320 V448" marker-end="url(#arrow)"/><path data-edge="execute-result" class="route return" d="M768 448 V352 Q768 344 760 344 H536 Q528 344 528 336 V224" marker-end="url(#arrow)"/><g class="arrow-label" text-anchor="middle"><rect class="mask" x="256" y="70" width="80" height="24"/><text x="296" y="88">目标</text></g><g class="arrow-label" text-anchor="middle"><rect class="mask" x="256" y="152" width="80" height="24"/><text x="296" y="170">汇总</text></g><g class="arrow-label" text-anchor="middle"><rect class="mask" x="616" y="110" width="96" height="24"/><text x="664" y="128">协调规则</text></g><g data-node-id="user" text-anchor="middle"><rect class="node" x="48" y="64" width="192" height="112" rx="20"/><text class="name" x="144" y="104">用户</text><text class="note" x="144" y="136">只与 Lead 交流</text></g><g data-node-id="lead" text-anchor="middle"><rect class="focal" x="352" y="64" width="256" height="160" rx="6"/><text class="name" x="480" y="104">Lead</text><text class="note" x="480" y="136">拆分 · 协调 · 汇总</text><text class="config" x="480" y="168">Harness L · Model L</text><text class="config" x="480" y="196">初始提示词 L</text></g><g data-node-id="team-prompt" text-anchor="middle"><rect class="node" x="720" y="64" width="192" height="160" rx="6"/><text class="name" x="816" y="104">Team prompt</text><text class="note" x="816" y="136">成员职责与路由</text><text class="note" x="816" y="168">协作与交付规范</text><text class="config" x="816" y="196">供 Lead 协调团队</text></g><g data-node-id="researcher" text-anchor="middle"><rect class="node" x="48" y="448" width="256" height="184" rx="6"/>
+<text class="name" x="176" y="488">Deep-researcher</text><text class="note" x="176" y="520">调研 · 收集证据</text>
+<text class="config" x="176" y="552">Harness R · Model R</text><text class="config" x="176" y="580">初始提示词 R</text><text class="config" x="176" y="608">独立 Context</text></g><g data-node-id="planner" text-anchor="middle"><rect class="node" x="352" y="448" width="256" height="184" rx="6"/>
+<text class="name" x="480" y="488">Planner</text><text class="note" x="480" y="520">拆解任务 · 制定计划</text>
+<text class="config" x="480" y="552">Harness P · Model P</text><text class="config" x="480" y="580">初始提示词 P</text><text class="config" x="480" y="608">独立 Context</text></g><g data-node-id="executor" text-anchor="middle"><rect class="node" x="656" y="448" width="256" height="184" rx="6"/>
+<text class="name" x="784" y="488">Executor</text><text class="note" x="784" y="520">实施 · 验证 · 交付</text>
+<text class="config" x="784" y="552">Harness E · Model E</text><text class="config" x="784" y="580">初始提示词 E</text><text class="config" x="784" y="608">独立 Context</text></g><line class="rule" x1="64" y1="672" x2="896" y2="672"/><g class="legend"><path class="route" d="M64 704 H108"/><text x="124" y="708">输入 / 委派</text><path class="route return" d="M360 704 H404"/><text x="420" y="708">返回结果</text></g></svg></div><figcaption>Multica team coordination</figcaption></figure></main></body></html>

@@ -1,0 +1,49 @@
+---
+import { base, url } from '../lib/url';
+
+interface Props {
+  src: string;
+  caption: string;
+  height?: number;
+}
+
+const { src, caption, height = 1040 } = Astro.props;
+// Vite's dev asset URL can omit the base; built assets already include it.
+const diagramSrc =
+  src.startsWith('/') && !src.startsWith('//') && !src.startsWith(base) ? url(src) : src;
+---
+<figure class="svg-diagram" lang="zh-CN">
+  <a class="svg-link" href={diagramSrc} target="_blank" rel="noreferrer" aria-label={`打开原尺寸图：${caption}`}>
+    <img src={diagramSrc} alt={caption} width="960" height={height} loading="lazy" decoding="async" />
+  </a>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .svg-diagram {
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .svg-link {
+    display: block;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  .svg-diagram .svg-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .svg-link:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+  }
+</style>
