@@ -51,4 +51,4 @@ draft: true   # 可省略；省略等同于草稿
 
 ## 发布状态
 
-站点已发布到 GitHub Pages：<https://lutaria.github.io/blog/>。`astro.config.mjs` 的 `site` 为 `https://lutaria.github.io`，项目路径由 `base: '/blog'` 提供。远程仓库为 [lutaria/blog](https://github.com/lutaria/blog)，Pages 的构建来源是 GitHub Actions：推送到 `main` 后由 `.github/workflows/pages.yml` 校验、构建并部署，PR 只做校验。当前所有文章仍是草稿，因此线上首页显示零篇文章、搜索页为正常空态，这是预期结果。
+站点已发布到 GitHub Pages：<https://lutaria.github.io/blog/>。`astro.config.mjs` 的 `site` 为 `https://lutaria.github.io`，项目路径由 `base: '/blog'` 提供。远程仓库为 [lutaria/blog](https://github.com/lutaria/blog)，Pages 的构建来源是 GitHub Actions：推送到 `main` 后由 `.github/workflows/pages.yml` 校验、构建并部署，PR 只做校验。已发布文章为 `Agent Harness`，线上路径为 `/blog/posts/agent-harness/`；其余未显式写 `draft: false` 的内容仍是草稿，不会出现在线上首页、搜索、RSS、sitemap 或文章路由中。
