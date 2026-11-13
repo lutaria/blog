@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="249" viewBox="0 0 704 249" role="img" aria-labelledby="title desc">
+  <title id="title">离线蒸馏与 On-Policy Distillation</title>
+  <desc id="desc">离线蒸馏使用固定训练数据，学生学习教师的示范回答或下一 token 概率分布。On-policy distillation 中，当前学生先生成回答，教师对学生生成的前缀提供下一 token 的概率。更新后的学生重新采样。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#7f91a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="704" height="249" rx="14" fill="#fff"/>
+  <path d="M28 109h648" fill="none" stroke="#dce4ed" stroke-width="1"/>
+  <g fill="none" stroke="#7f91a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+    <path d="M185 69h35"/>
+    <path d="M481 69h35"/>
+    <path d="M185 177h35"/>
+    <path d="M481 177h35"/>
+    <path d="M598 205v14H106v-14"/>
+  </g>
+  <g>
+    <rect x="28" y="46" width="157" height="46" rx="7" fill="#fbead9"/>
+    <rect x="224" y="46" width="257" height="46" rx="7" fill="#f1f5f9"/>
+    <rect x="520" y="46" width="156" height="46" rx="7" fill="#e2effc"/>
+    <rect x="28" y="153" width="157" height="48" rx="7" fill="#e2effc"/>
+    <rect x="224" y="153" width="257" height="48" rx="7" fill="#fbead9"/>
+    <rect x="520" y="153" width="156" height="48" rx="7" fill="#e2effc"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
+    <g font-size="14" font-weight="600">
+      <text x="28" y="31">离线蒸馏</text>
+      <text x="28" y="137">On-policy distillation</text>
+    </g>
+    <g text-anchor="middle" font-size="16">
+      <text x="106.5" y="75" fill="#824319">固定训练数据</text>
+      <text x="352.5" y="75">固定的示范回答或概率</text>
+      <text x="598" y="75" fill="#225a96">学生学习</text>
+      <text x="106.5" y="183" fill="#225a96">当前学生生成</text>
+      <text x="352.5" y="172" fill="#824319">教师读取学生前缀</text>
+      <text x="352.5" y="191" font-size="13" fill="#78563c">给出下一 token 的概率分布</text>
+      <text x="598" y="183" fill="#225a96">更新学生</text>
+      <text x="352" y="238" font-size="13" fill="#52677e">用更新后的学生重新采样</text>
+    </g>
+  </g>
+</svg>

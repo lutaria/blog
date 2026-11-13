@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="233" viewBox="0 0 644 233" role="img" aria-labelledby="title desc">
+  <title id="title">位置 7 的 query 能读取哪些 token</title>
+  <desc id="desc">全量注意力读位置 1 到 7。宽度为 3 的滑窗只读位置 5、6、7。示例中的动态稀疏注意力选中位置 1、4、7。位置 8 对三者都是未来位置。</desc>
+  <rect width="644" height="233" rx="14" fill="#fff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
+    <text x="26" y="33" font-size="18" font-weight="650">同一个 query · 位置 7</text>
+    <path d="M26 65H618 M523 70v125" fill="none" stroke="#dce4ed" stroke-width="1"/>
+    <g text-anchor="middle" font-size="15" fill="#465970">
+      <text x="218" y="58">1</text>
+      <text x="265" y="58">2</text>
+      <text x="312" y="58">3</text>
+      <text x="359" y="58">4</text>
+      <text x="406" y="58">5</text>
+      <text x="453" y="58">6</text>
+      <text x="500" y="58" fill="#225a96" font-weight="700">7</text>
+      <text x="547" y="58">8</text>
+    </g>
+    <text x="26" y="94" font-size="16" font-weight="600">全量注意力</text>
+    <rect x="201" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="218" cy="89" r="4" fill="#29639d"/>
+    <rect x="248" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="265" cy="89" r="4" fill="#29639d"/>
+    <rect x="295" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="312" cy="89" r="4" fill="#29639d"/>
+    <rect x="342" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="359" cy="89" r="4" fill="#29639d"/>
+    <rect x="389" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="406" cy="89" r="4" fill="#29639d"/>
+    <rect x="436" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="453" cy="89" r="4" fill="#29639d"/>
+    <rect x="483" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="500" cy="89" r="4" fill="#29639d"/>
+    <rect x="530" y="75" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <path d="M543 93l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="26" y="139" font-size="16" font-weight="600">滑窗（w = 3）</text>
+    <rect x="201" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="248" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="295" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="342" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="389" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="406" cy="134" r="4" fill="#29639d"/>
+    <rect x="436" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="453" cy="134" r="4" fill="#29639d"/>
+    <rect x="483" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="500" cy="134" r="4" fill="#29639d"/>
+    <rect x="530" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <path d="M543 138l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="26" y="184" font-size="16" font-weight="600">动态稀疏（示例）</text>
+    <rect x="201" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="218" cy="179" r="4" fill="#29639d"/>
+    <rect x="248" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="295" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="342" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="359" cy="179" r="4" fill="#29639d"/>
+    <rect x="389" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="436" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <rect x="483" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
+    <circle cx="500" cy="179" r="4" fill="#29639d"/>
+    <rect x="530" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
+    <path d="M543 183l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="218" cy="212" r="4" fill="#29639d"/>
+    <text x="229" y="217" font-size="14" fill="#465970">参与 softmax</text>
+    <text x="547" y="217" text-anchor="middle" font-size="14" fill="#465970">未来位置</text>
+  </g>
+</svg>

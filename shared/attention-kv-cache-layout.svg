@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="237" viewBox="0 0 644 237" role="img" aria-labelledby="title desc">
+  <title id="title">同一个历史 token 的三种 KV 缓存布局</title>
+  <desc id="desc">以四个 query head 为例。MHA 缓存四套独立 KV。GQA 的两个组各缓存一套 KV，同组两个 query head 共用。MLA 只缓存一份 latent 与一份共享 RoPE key，各 head 使用自己的投影读取内容。框宽不表示真实缓存大小。</desc>
+  <rect width="644" height="237" rx="14" fill="#fff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
+    <text x="24" y="32" font-size="17" font-weight="650">同一个历史 token · 4 个 query head</text>
+    <path d="M24 46H620 M218 64v151 M425 64v151" fill="none" stroke="#dce4ed" stroke-width="1"/>
+    <g transform="translate(24 0)">
+      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">MHA</text>
+      <g text-anchor="middle" font-size="14" fill="#465970">
+        <text x="21" y="109">Q1</text>
+        <text x="63" y="109">Q2</text>
+        <text x="105" y="109">Q3</text>
+        <text x="147" y="109">Q4</text>
+      </g>
+      <path d="M21 118v28 M63 118v28 M105 118v28 M147 118v28" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#225a96">
+        <rect x="8.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
+        <text x="21" y="167">KV</text>
+        <rect x="50.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
+        <text x="63" y="167">KV</text>
+        <rect x="92.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
+        <text x="105" y="167">KV</text>
+        <rect x="134.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
+        <text x="147" y="167">KV</text>
+      </g>
+      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">每个 head 独享 KV</text>
+    </g>
+    <g transform="translate(231 0)">
+      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">GQA</text>
+      <g text-anchor="middle" font-size="14" fill="#465970">
+        <text x="21" y="109">Q1</text>
+        <text x="63" y="109">Q2</text>
+        <text x="105" y="109">Q3</text>
+        <text x="147" y="109">Q4</text>
+      </g>
+      <path d="M21 118v12h42v-12 M42 130v16 M105 118v12h42v-12 M126 130v16" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#225a96">
+        <rect x="13.5" y="146" width="57" height="33" rx="6" fill="#e2effc"/>
+        <text x="42" y="167">KV</text>
+        <rect x="97.5" y="146" width="57" height="33" rx="6" fill="#e2effc"/>
+        <text x="126" y="167">KV</text>
+      </g>
+      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">每组共享一对 KV</text>
+    </g>
+    <g transform="translate(438 0)">
+      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">MLA</text>
+      <g text-anchor="middle" font-size="14" fill="#465970">
+        <text x="21" y="109">Q1</text>
+        <text x="63" y="109">Q2</text>
+        <text x="105" y="109">Q3</text>
+        <text x="147" y="109">Q4</text>
+      </g>
+      <path d="M21 118v12h126v-12 M63 118v12 M105 118v12 M84 130v16" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#824319">
+        <rect x="12" y="146" width="144" height="33" rx="6" fill="#fbead9"/>
+        <text x="84" y="167">latent + RoPE key</text>
+      </g>
+      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">各 head 共享压缩缓存</text>
+    </g>
+  </g>
+</svg>

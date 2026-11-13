@@ -29,6 +29,7 @@ draft: true
 - 图片放在 `src/assets/`，在 MDX 中用 Astro 的 `Image` 组件引用。
 - 代码块可以直接写 Markdown 围栏；需要文件名、复制按钮或统一高亮时使用 `src/components/CodeBlock.astro`。
 - 流程图用 `src/components/Mermaid.astro`，源文件放在 `shared/`，文章直接导入，不要复制第二份。
+- 公式用 LaTeX 写：行内 `$...$`，独立公式 `$$...$$`。独立公式按出现顺序编号，`\label{eq:x}` 给公式起名，`\eqref{eq:x}` 引用编号；渲染由 `src/lib/katex-math.mjs` 交给 KaTeX 完成。
 - 文章需要与页面 UI 共用逻辑时，从 `shared/` 导入；`shared/post-path.js` 目前同时被文章和路径预览使用。
 
 ## 3. 预览与检查

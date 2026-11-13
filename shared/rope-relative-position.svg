@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="250" viewBox="0 0 660 250" role="img" aria-labelledby="title desc">
+  <title id="title">RoPE 在位置平移下保持点积</title>
+  <desc id="desc">同一对 query 和 key 分别放在位置 0、1 和 2、3。右图的两个向量都比左图多旋转 2θ，夹角不变。</desc>
+  <defs>
+    <marker id="query-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2659a5"/>
+    </marker>
+    <marker id="key-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#a74718"/>
+    </marker>
+    <marker id="shift-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#64748b"/>
+    </marker>
+    <g id="plane" fill="none" stroke="#cbd5e1" stroke-width="1.25">
+      <path d="M -96 0 H 96 M 0 -91 V 38"/>
+      <circle r="3" fill="#64748b" stroke="none"/>
+    </g>
+    <g id="vectors" fill="none" stroke-width="3.5" stroke-linecap="round">
+      <path d="M 0 0 H 76" stroke="#2659a5" marker-end="url(#query-tip)" transform="rotate(-15)"/>
+      <path d="M 0 0 H 76" stroke="#a74718" marker-end="url(#key-tip)" transform="rotate(-55)"/>
+      <path d="M 34.77 -9.32 A 36 36 0 0 0 20.65 -29.49" stroke="#526175" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="660" height="250" rx="14" fill="#fff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+    <rect x="12" y="12" width="248" height="222" rx="12" fill="#f8fafc" stroke="#d9e2ed"/>
+    <rect x="400" y="12" width="248" height="222" rx="12" fill="#f8fafc" stroke="#d9e2ed"/>
+    <g text-anchor="middle" font-size="18" font-weight="600" fill="#17243a">
+      <text x="136" y="42">位置 0、1</text>
+      <text x="524" y="42">位置 2、3</text>
+    </g>
+    <g transform="translate(136 159)">
+      <use href="#plane"/>
+      <use href="#vectors"/>
+    </g>
+    <g transform="translate(524 159)">
+      <use href="#plane"/>
+      <use href="#vectors" transform="rotate(-50)"/>
+    </g>
+    <g font-size="17" font-weight="600">
+      <text x="217" y="145" fill="#2659a5">q</text>
+      <text x="187" y="98" fill="#a74718">k</text>
+      <text x="565" y="88" fill="#2659a5">q</text>
+      <text x="491" y="88" fill="#a74718">k</text>
+    </g>
+    <g text-anchor="middle" fill="#43546a" font-size="16">
+      <text x="136" y="217"><tspan fill="#2659a5">q 旋转 0</tspan><tspan>　 · 　</tspan><tspan fill="#a74718">k 旋转 θ</tspan></text>
+      <text x="524" y="217"><tspan fill="#2659a5">q 旋转 2θ</tspan><tspan>　 · 　</tspan><tspan fill="#a74718">k 旋转 3θ</tspan></text>
+      <text x="330" y="115" font-weight="600">一起多转 2θ</text>
+      <text x="330" y="168" font-size="15">夹角、点积不变</text>
+    </g>
+    <path d="M 282 137 H 378" stroke="#64748b" stroke-width="1.8" marker-end="url(#shift-tip)"/>
+  </g>
+</svg>

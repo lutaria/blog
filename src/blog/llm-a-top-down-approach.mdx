@@ -1,0 +1,603 @@
+---
+title: LLM, a Top-Down Approach
+description: 自顶向下梳理大语言模型的关键设计取舍
+pubDate: 2026-11-13
+tags: [llm, transformer, scaling-laws]
+draft: false
+---
+
+import SvgDiagram from '../components/SvgDiagram.astro';
+import attentionKvCacheLayout from '../../shared/attention-kv-cache-layout.svg?url';
+import attentionSparsePatterns from '../../shared/attention-sparse-patterns.svg?url';
+import ffnLatentMoe from '../../shared/ffn-latent-moe.svg?url';
+import ffnMoe from '../../shared/ffn-moe.svg?url';
+import linearAttentionStateUpdate from '../../shared/linear-attention-state-update.svg?url';
+import ropeRelativePosition from '../../shared/rope-relative-position.svg?url';
+import scalingIsoflop from '../../shared/scaling-isoflop.svg?url';
+import trainingDistillation from '../../shared/training-distillation.svg?url';
+import trainingRlFeedback from '../../shared/training-rl-feedback.svg?url';
+
+## The Autoregressive Model
+
+### Definition
+
+自回归模型（Autoregressive Model，AR）是大语言模型（Large Language Model，LLM）常用的建模方式<sup class="citation"><a href="#ref-1" aria-label="参考文献 1">[1]</a></sup>。它通过建模序列中每个元素 $x_t$ 在给定前缀 $x_{1:t-1}$ 时的条件分布 $q_\theta(x_t \mid x_{1:t-1})$，来描述整个序列的联合分布。记真实任务中的目标序列分布为 $p$，模型参数为 $\theta$ 且拟合的序列分布为 $q$，链式法则给出：
+$$
+p(x_{1:T})=\prod_{t=1}^T p(x_t\mid x_{1:t-1}),\qquad
+q_\theta(x_{1:T})=\prod_{t=1}^Tq_\theta(x_t\mid x_{1:t-1}).
+$$
+训练 AR 时的目标即：在给定模型结构下，通过更新参数 $\theta$，最大程度拟合目标分布 $p$。
+
+
+
+### Loss
+
+AR 模型给符合 $p$ 分布的每一条序列 $x_{1:T}$ 都赋予了概率，由最大似然估计可以得到最优的 $\theta^*$ 满足：
+$$
+\theta^* = \arg\max_{\theta}\mathbb E_{x_{1:T} \sim p}\!\left[\prod_{t=1}^{T} q_\theta(x_t \mid x_{1:t-1})\right].
+$$
+经过对数变换得到交叉熵（Cross-Entropy，CE）损失函数<sup class="citation"><a href="#ref-2" aria-label="参考文献 2">[2]</a></sup>，也是自回归语言模型常用的训练目标：
+$$
+L_{CE} = -\mathbb E_{x_{1:T}\sim p}\!\left[\sum_{t=1}^{T}\ln q_\theta(x_t \mid x_{1:t-1}) \right].\label{eq:ce}
+$$
+
+
+
+### Information-Theoretic Measures 
+
+式 $\eqref{eq:ce}$ 定义的 $L_{CE}$ 存在下限，由目标序列分布 $p$ 的熵（Entropy）<sup class="citation"><a href="#ref-3" aria-label="参考文献 3">[3]</a></sup>决定：
+$$
+H_p = -\mathbb E_{x_{1:T}\sim p}\!\left[\sum_{t=1}^{T}\ln p(x_t \mid x_{1:t-1}) \right].
+$$
+熵是按 $p$ 抽取序列时所得信息量的期望。
+
+由拉格朗日乘子法（Lagrange Multiplier Method）容易得到，**当且仅当** $q_\theta$ 与 $p$ 定义的联合分布完全相同时可以得到 $L_{CE} = H_p$。
+
+$L_{CE}$ 与该下限的差值被称为 KL 散度（Kullback–Leibler Divergence，KLD）<sup class="citation"><a href="#ref-4" aria-label="参考文献 4">[4]</a></sup>：
+$$
+D_{KL}(p \Vert q_\theta) = \mathbb E_{x_{1:T}\sim p}\!\left[\sum_{t=1}^{T}\ln\frac{p(x_t \mid x_{1:t-1})}{q_\theta(x_t \mid x_{1:t-1})} \right].
+$$
+InstructGPT 在强化学习阶段用 KL 惩罚限制当前策略偏离监督微调（SFT）得到的参考策略<sup class="citation"><a href="#ref-5" aria-label="参考文献 5">[5]</a></sup>。
+
+另一个常用指标为困惑度（Perplexity，PPL）<sup class="citation"><a href="#ref-6" aria-label="参考文献 6">[6]</a></sup>。当序列长度期望为 $T^*$ 时，$PPL = e^{L_{CE}/T^*}$，可理解为模型**在每个位置上的等效选择数**。
+
+
+
+## Model Architecture
+
+**模型结构限定了 $q_\theta$ 能表示的分布，因而决定了它拟合目标分布 $p$ 的上限。** 用前文的 KL 散度衡量，给定结构下的最小可能差距是 $\inf_\theta D_{KL}(p\Vert q_\theta)$。后面的 Training 讨论如何用实际可获得的数据和反馈来选择参数 $\theta$。
+
+本节以原版 Transformer<sup class="citation"><a href="#ref-7" aria-label="参考文献 7">[7]</a></sup> 为起点，讨论后续的结构设计。
+
+### Common Design Choices
+
+原版 transformer 存在部分过时设计，针对它们的迭代方向基本收敛，结果被大部分主流 LLM 采用。本小结简要总结这些设计变化，如无特殊说明，后续小节默认这些设计变化都是启用状态。
+
+#### Decoder-Only Transformer Blocks
+
+原版 Transformer 采用 encoder-decoder 结构。Decoder-only Transformer 则去掉 encoder 和 cross-attention，只堆叠由 causal self-attention 与前馈网络（Feed-Forward Network，FFN）组成的 block<sup class="citation"><a href="#ref-1" aria-label="参考文献 1">[1]</a>, <a href="#ref-7" aria-label="参考文献 7">[7]</a></sup>。
+
+通用语言模型采用 decoder-only 的主要原因包括：
+
+* **与自回归目标直接对应。** 模型只需根据前缀 $x_{1:t-1}$ 预测 $x_t$，不需要额外编码另一条输入序列。
+* **预训练数据容易构造。** 任意原始文本都可以直接切分为连续的 token 序列，不必构造 source-target 对。
+* **任务形式更加统一。** Encoder-decoder 允许 encoder 通过双向 attention 读取完整输入，天然适合翻译等条件生成任务；decoder-only 则将输入和输出放进同一序列，用一套自回归结构处理。大规模对照实验表明，在纯自监督预训练后的零样本评测中，causal decoder-only 的整体表现不逊于 encoder-decoder<sup class="citation"><a href="#ref-12" aria-label="参考文献 12">[12]</a></sup>。
+
+Causal mask 保证位置 $t$ 只能关注位置 $1,\ldots,t$。训练时，已知的目标 token 来自原序列，可以在一次前向中并行预测。生成时，每一步都要等上一步采样出的 token 加入前缀。
+
+#### Pre-Norm Residual Blocks
+
+记 attention 或 FFN 子层为 $F$。原版 Transformer 使用 Post-Norm<sup class="citation"><a href="#ref-7" aria-label="参考文献 7">[7]</a></sup>：
+$$
+y=\operatorname{Norm}(x+F(x)).
+$$
+现代 LLM 更常使用 Pre-Norm<sup class="citation"><a href="#ref-8" aria-label="参考文献 8">[8]</a></sup>：
+$$
+y=x+F(\operatorname{Norm}(x)).
+$$
+
+* **保留残差主干。** Pre-Norm 只归一化送入子层的输入。每一层都把更新量加到原来的 $x$ 上，梯度也可以沿恒等路径反传。
+* **训练更稳定。** Xiong et al. 发现，Post-Norm 在初始化时靠近输出的层梯度较大。在 IWSLT14 德译英实验中，Pre-Norm 无需 warmup 就达到了与 Post-Norm 相当的 BLEU<sup class="citation"><a href="#ref-8" aria-label="参考文献 8">[8]</a></sup>。
+
+#### RoPE
+
+Rotary Position Embedding（RoPE）把相对位置写进 query 和 key 的点积。固定两个向量后，把它们的位置同时平移，点积应保持不变<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a>, <a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>。
+
+<SvgDiagram src={ropeRelativePosition} caption="RoPE position shift" height={364} lang="en" />
+
+* **用旋转编码位置。** 以图中的一对二维坐标为例，位置 $p$ 对应旋转 $p\theta$。两边的位置同时加 $2$，两个向量就一起多转 $2\theta$。它们的长度和夹角都保持不变。
+* **每对坐标用不同频率。** 一个 head 的坐标两两配对。每对坐标用自己的旋转频率，让 attention 可以区分不同尺度的位置差。
+
+记 $R(p)$ 为位置 $p$ 对应的整组旋转。点积里的两次旋转可以合并成一次相对旋转：
+$$
+\bigl(R(m)q_m\bigr)^\mathsf{T}\bigl(R(n)k_n\bigr)
+=q_m^\mathsf{T}R(n-m)k_n.
+$$
+
+* **翻译对照。** 在 RoFormer 的 WMT14 英译德实验中，BLEU 从 Transformer baseline 的 27.3 升至 27.5<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>。
+
+#### SwiGLU
+
+普通 FFN 先投影，再做逐元素激活，最后投影回模型维度：
+$$
+\operatorname{FFN}(x)=W_o\,\sigma(Wx),
+$$
+SwiGLU 加了一路投影，让输入决定每个中间特征的缩放系数：
+$$
+\operatorname{SwiGLU}(x)
+=W_o\!\left(\operatorname{SiLU}(W_gx)\odot W_ux\right),
+$$
+其中 $\odot$ 表示逐元素乘法，$\operatorname{SiLU}(z)=z\,\sigma(z)$。
+
+* **门控由输入决定。** $W_ux$ 产生候选特征，$\operatorname{SiLU}(W_gx)$ 逐元素缩放这些特征。
+* **用宽度换一路投影。** 权重矩阵从两个变为三个。把 $d_{\mathrm{ff}}$ 缩到原来的 $2/3$，可以匹配 FFN 的参数量和主要计算量<sup class="citation"><a href="#ref-10" aria-label="参考文献 10">[10]</a></sup>。
+* **同等预算下的收益。** 在匹配参数量和计算量的 T5 对照中，SwiGLU 的预训练困惑度低于 ReLU 和 GELU FFN<sup class="citation"><a href="#ref-10" aria-label="参考文献 10">[10]</a></sup>。Narang et al. 也观察到更低的预训练 loss，以及比 ReLU 更高的 SuperGLUE 平均分<sup class="citation"><a href="#ref-14" aria-label="参考文献 14">[14]</a></sup>。
+
+#### RMSNorm
+
+LayerNorm 先减去 hidden state 的均值 $\mu$，再按标准差缩放：
+$$
+\operatorname{LayerNorm}(x)
+=g\odot\frac{x-\mu}{\sqrt{\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2+\epsilon}}+b,
+\qquad
+\mu=\frac{1}{d}\sum_{i=1}^{d}x_i.
+$$
+RMSNorm 直接按均方根缩放，公式只保留可学习的 gain $g$<sup class="citation"><a href="#ref-11" aria-label="参考文献 11">[11]</a></sup>：
+$$
+\operatorname{RMSNorm}(x)
+=g\odot\frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d}x_i^2+\epsilon}}.
+$$
+
+* **FLOPs 少也可能耗时。** 归一化需要读取整条 hidden state 并做归约。省去均值计算后，实际节省的时间取决于数据搬运和 kernel 实现<sup class="citation"><a href="#ref-15" aria-label="参考文献 15">[15]</a></sup>。
+* **吞吐和 loss 都有改善。** 在 Narang et al. 的 Transformer 对照中，换成 RMSNorm 后，训练吞吐从 3.50 升到 3.68 steps/s，最终预训练 loss 从 1.838 降到 1.821<sup class="citation"><a href="#ref-14" aria-label="参考文献 14">[14]</a></sup>。
+
+
+
+### Attention Operation
+
+全量注意力（Full Attention，FA）让每个位置读取整个因果（Causal）前缀。固定模型宽度时，处理长度为 $T$ 的序列，注意力的主要计算量与 $T^2$ 成正比；解码时，键值缓存（Key–Value Cache，KV 缓存）随序列长度线性增长。FA OP 是计算、内存资源消耗最大的两个 OP 之一，因此在 FA 自身存在检索限制的现状下，还是有大量针对 FA 的工程优化引入新的近似误差来做 trade-off 以节省资源。
+
+#### Limitation of Retrieval
+
+全量注意力的一个 head 把前缀里的 value 加权平均。记 $V_t\in\mathbb{R}^{t\times d_V}$ 为逐行排列的 value，$a_t$ 为注意力权重<sup class="citation"><a href="#ref-7" aria-label="参考文献 7">[7]</a></sup>。
+$$
+V_t^\mathsf{T}a_t=o_t,\qquad o_t\in\mathbb{R}^{d_V}.
+$$
+固定 query 和 key，$a_t$ 就已知。若从 $o_t$ 反推 $V_t$，这是一个有 $td_V$ 个未知量、$d_V$ 个方程的线性方程组。原来的 $V_t$ 已经是一组解。当 $t>1$ 时，方程组有无穷多组解。同一次读出可以对应不同的 value 序列。
+
+#### Linear Attention
+
+线性注意力（Linear Attention，LA）用可分解的打分 $\phi(q)^\mathsf{T}\phi(k)$ 替换 softmax 中的指数项。这样可以先把历史的 key 和 value 汇总到矩阵状态 $H_t$，再用 query 读取。$z_t$ 用于计算归一化分母。两个状态都从零开始<sup class="citation"><a href="#ref-17" aria-label="参考文献 17">[17]</a>, <a href="#ref-18" aria-label="参考文献 18">[18]</a></sup>。
+$$
+H_t=H_{t-1}+\phi(k_t)v_t^\mathsf{T},
+\qquad z_t=z_{t-1}+\phi(k_t),
+\qquad o_t=\frac{H_t^\mathsf{T}\phi(q_t)}{z_t^\mathsf{T}\phi(q_t)}.
+$$
+固定特征维度后，处理 $T$ 个 token 的计算量是 $O(T)$。解码时，状态大小与序列长度无关。
+
+相比于 FA，LA 固定状态有更强的检索限制：
+
+* **全量注意力保留逐 token 的 key 和 value。** 两段前缀在同一个 $q$ 下可以得到相同的输出。给两段前缀换成同一个 $q'$，权重会重新计算，输出就有可能不同。
+* **线性注意力用固定大小的状态保存历史。** 如果两段前缀汇总成同一个 $(H_t,z_t)$，那么无论换成哪个共同的 $q'$，两段的输出都相同。
+
+下图比较了几种更新矩阵状态 $H_t$ 的方法。在线性注意力一行，$k_t$ 表示特征映射后的 key。
+
+<SvgDiagram src={linearAttentionStateUpdate} caption="Linear attention state updates" height={415} lang="en" />
+
+* **Mamba-2 用遗忘门衰减旧状态。** Mamba-2 的核心是选择性状态空间模型（Selective State Space Model）。当前输入决定每个 head 的遗忘系数。先按这个系数衰减旧状态，再加上当前的 key–value 外积。门控线性注意力（Gated Linear Attention）可以对不同 key 通道分别衰减<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a>, <a href="#ref-20" aria-label="参考文献 20">[20]</a>, <a href="#ref-27" aria-label="参考文献 27">[27]</a></sup>。
+* **Gated DeltaNet 沿当前 key 修正记忆。** 它结合了 Mamba-2 的遗忘门与 DeltaNet 的更新规则。先衰减旧状态，再用当前 key 读出一个预测 value。写回的是目标 value 与预测值的差，写入门控制修正幅度<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a>, <a href="#ref-19" aria-label="参考文献 19">[19]</a></sup>。
+
+  * 在约 13 亿参数模型的对照实验中，Gated DeltaNet 从 8K token 的文章里检索数字的准确率为 29.6%。Mamba-2 为 17.0%，DeltaNet 为 14.4%。在同长度的合成口令检索上，DeltaNet 的准确率最高<sup class="citation"><a href="#ref-19" aria-label="参考文献 19">[19]</a></sup>。
+* **Kimi Delta Attention（KDA）按 key 通道衰减旧状态。** 它沿用 Gated DeltaNet 的误差写入规则，把整 head 共用的衰减率改成逐 key 通道的衰减率<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>。
+
+  * 在多查询关联回忆（Multi-Query Associative Recall，MQAR）任务上，KDA 比 Gated DeltaNet 收敛更快<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>。
+* **混合架构保留少量全量注意力层。** 这些层仍能逐 token 检索历史。Qwen3.5 和 Kimi Linear 都每三层线性层插入一层全量注意力。Kimi Linear 的全量层采用多头潜在注意力（Multi-Head Latent Attention，MLA）<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a>, <a href="#ref-22" aria-label="参考文献 22">[22]</a></sup>。
+
+  * Kimi Linear 的层比例消融采用相同的训练计算量。KDA 与 MLA 的比例为 3:1 时，验证困惑度为 5.65。全用 MLA 时是 5.77，比例改成 15:1 时是 5.82<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>。
+
+#### Sparse Attention & Sliding Window Attention
+
+稀疏注意力（Sparse Attention）为每个 query 选一组可见位置，只在这些位置上做 softmax。滑动窗口注意力（Sliding Window Attention）按距离选位置。动态稀疏注意力可以按内容选位置。
+
+<SvgDiagram src={attentionSparsePatterns} caption="Sparse attention patterns" height={347} lang="en" />
+
+* **滑窗只缓存最近 $w$ 个位置。** 该层的注意力计算量从 $O(T^2)$ 降到 $O(Tw)$<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>。
+
+  * Gemma 2 交替使用滑窗层和全量注意力层。在 9B 模型的推理实验中，局部窗口从 4096 缩到 1024，验证困惑度从 1.63 升到 1.64<sup class="citation"><a href="#ref-23" aria-label="参考文献 23">[23]</a></sup>。
+* **动态稀疏可以读到远处的 token。** DeepSeek 稀疏注意力（DeepSeek Sparse Attention，DSA）先用轻量索引器给历史位置打分，再对排名前 $k$ 的位置做注意力。主注意力运算降到 $O(Tk)$。筛选仍需扫描历史，远处的 KV 也要保留<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a>, <a href="#ref-28" aria-label="参考文献 28">[28]</a></sup>。
+
+  * 在对齐训练配置的比较中，引入 DSA 的 DeepSeek-V3.2-Exp 整体成绩接近 V3.1-Terminus<sup class="citation"><a href="#ref-24" aria-label="参考文献 24">[24]</a></sup>。
+
+#### GQA & MLA
+
+以多头注意力（Multi-Head Attention，MHA）为基准，每个 head 都缓存自己的一套 K 和 V。分组查询注意力（Grouped-Query Attention，GQA）和 MLA 都减少了每个 token 的缓存量，同时保留逐 token 读取的能力<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a>, <a href="#ref-25" aria-label="参考文献 25">[25]</a>, <a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
+
+<SvgDiagram src={attentionKvCacheLayout} caption="KV cache layouts" height={353} lang="en" />
+
+* **GQA 按组共享 K 和 V。** 把 $H_q$ 个 query head 分成 $H_{kv}$ 组。同组读取同一套 K 和 V，各自计算注意力权重。若 K 和 V 的 head 维度都是 $d_h$，每层每 token 的缓存就从 $2H_qd_h$ 降到 $2H_{kv}d_h$ 个元素<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
+
+  * Ainslie 等人从已有的 T5-XXL checkpoint 出发，将注意力改为八组 GQA。继续预训练并针对下游任务微调后，平均成绩接近 MHA<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
+  * DeepSeek-V2 报告从头训练了约 70 亿参数的模型，并调整层数，让各组的参数量接近。在大规模多任务语言理解（Massive Multitask Language Understanding，MMLU）5-shot 评测中，八组 GQA 得到 41.2 分，MHA 得到 45.2 分<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a></sup>。
+* **MLA 共享每个 token 的潜在表示。** 先把第 $j$ 个 token 的隐藏状态 $h_j$ 压成 $c_j$。第 $i$ 个 head 用自己的投影得到内容分支的 K 和 V<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
+  $$
+  c_j=W^{DKV}h_j,
+  \qquad k_{j,i}^{C}=W_i^{UK}c_j,
+  \qquad v_{j,i}^{C}=W_i^{UV}c_j.
+  $$
+
+  推理时只缓存 $c_j$ 和一份各 head 共享的 RoPE key $k_j^R$，所以每层每 token 的缓存是 $d_c+d_R$ 个元素。
+
+  * DeepSeek-V3 的两部分分别为 512 维和 64 维，合计 576 个元素<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。DeepSeek-R1 在 DeepSeek-V3-Base 上做后训练，沿用同一套 MLA 配置<sup class="citation"><a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
+  * 按主模型的 61 层和 BF16 精度计算，DeepSeek-V3 和 DeepSeek-R1 的 KV 缓存均约为每 token 70.3 KB。DeepSeek 团队按同一精度比较了两款采用 GQA 的模型，Qwen2.5-72B 和 Llama 3.1 405B 分别需要 327.7 KB 和 516.1 KB<sup class="citation"><a href="#ref-31" aria-label="参考文献 31">[31]</a></sup>。
+
+
+
+### FFN Operation
+
+当 FFN 的中间维度与模型宽度 $d_{\mathrm{model}}$ 保持固定比例时，dense FFN 的参数量和每个 token 的计算量都与 $d_{\mathrm{model}}^2$ 成正比。
+
+#### Mixture of Experts
+
+混合专家（Mixture of Experts，MoE）把一套 FFN 换成多套专家 FFN。路由器根据当前 token 的 hidden state $x$ 选出得分最高的 $k$ 个专家，记为 $I(x)$<sup class="citation"><a href="#ref-32" aria-label="参考文献 32">[32]</a></sup>。
+
+<SvgDiagram src={ffnMoe} caption="Mixture-of-experts routing" height={390} lang="en" />
+
+记 $E_i$ 为第 $i$ 个路由专家，$g_i(x)$ 为它的混合权重，$S(x)$ 为共享专家的输出之和。
+$$
+y=S(x)+\sum_{i\in I(x)}g_i(x)E_i(x).
+$$
+
+* **总参数量与每个 token 的计算量可以分开扩展。** 固定专家宽度时，路由专家的总数决定这部分的参数量，每个 token 选中的专家数决定这部分的计算量。
+* **相同激活参数下的收益。** 在同一训练数据下，dense 基线和 Switch Transformer 都激活约 0.2B 参数。两者在 Pile 上的测试损失分别为 2.060 和 1.881<sup class="citation"><a href="#ref-32" aria-label="参考文献 32">[32]</a></sup>。
+* **细分和共享专家的消融。** 约 2B 参数的消融实验固定了总参数和激活参数。引入共享专家与进一步细分专家都改善了整体评测表现<sup class="citation"><a href="#ref-32" aria-label="参考文献 32">[32]</a></sup>。
+* **近期模型。** DeepSeek-V4.1-Flash 从 384 个路由专家中选 6 个，Qwen3.8-2.4T-A95B 从 512 个中选 10 个。两者每个 MoE 层都另有 1 个共享专家<sup class="citation"><a href="#ref-33" aria-label="参考文献 33">[33]</a>, <a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>。
+
+#### LatentMoE
+
+LatentMoE 让路由专家在更低维的空间里计算。路由器和共享专家仍读取原始的 $x$。路由分支先把宽度从 $d=d_{\mathrm{model}}$ 压到 $\ell$。合并专家输出后，再投影回 $d$ 维<sup class="citation"><a href="#ref-35" aria-label="参考文献 35">[35]</a></sup>。
+
+<SvgDiagram src={ffnLatentMoe} caption="LatentMoE routing" height={390} lang="en" />
+
+记 $W_{\downarrow}$ 和 $W_{\uparrow}$ 为路由分支共用的降维和升维投影。
+$$
+y=S(x)+W_{\uparrow}\sum_{i\in I(x)}g_i(x)E_i(W_{\downarrow}x).
+$$
+
+* **匹配预算的对照。** 在约 95B 总参数、8.4B 激活参数的对照中，标准 MoE 的 MMLU-Pro 得分为 29.26。LatentMoE 版本用更多、更小的专家，得分为 34.91。Nemotron 3 Ultra 也采用 LatentMoE<sup class="citation"><a href="#ref-35" aria-label="参考文献 35">[35]</a>, <a href="#ref-36" aria-label="参考文献 36">[36]</a></sup>。
+* **Kimi K3 在升维前归一化。** Stable LatentMoE 在加权合并后加了一次 RMSNorm，让路由分支的输出尺度更稳定。技术报告称这项改动降低了验证损失，也改善了下游表现。公开版只给出定性结论。Kimi K3.1 Pro 将路由分支从 7168 维压到 3584 维，每个 token 从 896 个路由专家中选 16 个<sup class="citation"><a href="#ref-37" aria-label="参考文献 37">[37]</a></sup>。
+* **ERNIE 5.5 Flash Base 用多个路由头共同选专家。** 各路由头给同一组候选专家打分，汇总后再选 top-$k$。在论文的 10B 对照中，加入多路由头后，九项任务的平均得分从 33.07 升到 33.69<sup class="citation"><a href="#ref-38" aria-label="参考文献 38">[38]</a></sup>。
+
+
+
+### Insight
+
+<div class="table-scroll" role="region" aria-label="模型结构研究对照" tabIndex={0}>
+
+| 工作 | 主要方向 | 方法 | 启示 |
+| --- | --- | --- | --- |
+| Looped Transformer（Huginn、ELR）<sup class="citation"><a href="#ref-39" aria-label="参考文献 39">[39]</a></sup> | 推理深度 · 潜空间迭代 | 在输出下一个 token 前，重复运行同一组 Transformer 层，在 hidden state 中迭代。 | 同一个 4B ELR 模型从 1 轮增至 4 轮，十项任务的平均准确率提高 7.25 个百分点。下一步是在相同推理预算下，比较多做几轮循环和多生成几个推理 token 的收益。 |
+| Block AttnRes<sup class="citation"><a href="#ref-40" aria-label="参考文献 40">[40]</a></sup> | 残差连接 · 跨层读取 | 按当前 token 的内容，对先前层块的输出加权汇总。 | 16 层消融中，验证损失从 Pre-Norm 基线的 1.766 降到 1.746。可以进一步检验深层模型中哪些层需要更细的读取粒度。 |
+| CS-MoE<sup class="citation"><a href="#ref-41" aria-label="参考文献 41">[41]</a></sup> | FFN · 跨层专家复用 | 保留各层专用的专家，同时允许不同层从同一专家池选择路由专家。 | 在总参数和激活计算量相同的 12B 对照中，困惑度从 9.40 降到 9.19。下一步是确定哪些专家适合跨层共享。 |
+| H-Net<sup class="citation"><a href="#ref-42" aria-label="参考文献 42">[42]</a></sup> | 输入表示 · 学习分词 | 直接读取字节，按内容学习分块，让主干处理更短的块序列。 | 匹配 1.3B Transformer 基线的数据与训练计算量时，两级 H-Net 的验证集每字节比特数（BPB）为 0.715，基线为 0.730。下一步是检验同一个模型能否为不同语言学到合适的分块。 |
+| Engram<sup class="citation"><a href="#ref-43" aria-label="参考文献 43">[43]</a></sup> | 模型容量 · 条件查表 | 用短 token 序列查嵌入表，将部分路由专家的参数预算分给查找表。 | 总参数和激活参数相同的 27B 对照中，MMLU 从 57.4 升到 60.4。可以继续检验不同任务下，查表与专家计算的参数预算应如何分配。 |
+| Universal Test-Time Training<sup class="citation"><a href="#ref-44" aria-label="参考文献 44">[44]</a></sup> | 上下文记忆 · 推理时更新 | 把上下文写入可更新的记忆权重，让不同层读写同一份记忆。 | 在记忆大小和激活计算量相同的 760M 对照中，跨层共享使 RULER 平均准确率提高 2.1 个百分点。下一步是检验如何改善论文中超过 32K 后的精确检索。 |
+
+</div>
+
+
+
+
+
+## Training
+
+前文用 $p$ 表示目标序列分布。给定输入 $x$，目标分布 $p(y\mid x)$ 描述各类回答 $y$ 应该以多大概率出现。数学题看结果是否正确，摘要看是否忠于原文，写作还取决于读者偏好。这些任务对什么是好回答有不同要求。
+
+网页等语料容易大规模收集，直接采集覆盖这些要求的理想回答却很难。**多阶段训练可以看作分步弥补训练数据与目标分布的差距。** 通用语料提供知识和语言能力，精选数据改变模型练习的内容，示范和反馈进一步约束它如何作答<sup class="citation"><a href="#ref-45" aria-label="参考文献 45">[45]</a></sup>。
+
+### Pre-training and Mid-training
+
+两者通常都沿用前文的下一个 token 预测目标。主要区别在于训练数据的分布<sup class="citation"><a href="#ref-45" aria-label="参考文献 45">[45]</a>, <a href="#ref-46" aria-label="参考文献 46">[46]</a></sup>。
+
+* **预训练（Pre-training）。** 使用大规模、多领域语料，覆盖语言、知识和代码等通用内容。
+* **中期训练（Mid-training）。** 接着原有权重训练，提高目标数据的比例，例如数学、代码、指令或推理过程。Olmo 3 在相同 token 预算下加入指令和推理数据，基础模型的数学子项从 43.1 升到 48.7<sup class="citation"><a href="#ref-46" aria-label="参考文献 46">[46]</a></sup>。
+
+### Post-training
+
+#### Supervised Fine-Tuning (SFT)
+
+监督微调（Supervised Fine-Tuning，SFT）用指令 $x$ 和示范回答 $y$ 训练模型。指令提供上下文，通常只对示范回答的 token 计算交叉熵<sup class="citation"><a href="#ref-47" aria-label="参考文献 47">[47]</a></sup>。
+
+$$
+L_{\mathrm{SFT}}
+=-\mathbb E_{(x,y)\sim\mathcal D_{\mathrm{SFT}}}
+\left[\sum_{t=1}^{|y|}\ln q_\theta(y_t\mid x,y_{<t})\right].
+$$
+
+其中 $\mathcal D_{\mathrm{SFT}}$ 是示范数据集，$y_{<t}$ 是第 $t$ 个 token 之前的示范内容。Tülu 3 8B 去掉 SFT 的专项数学数据后，MATH 从 31.5 降到 23.5<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a></sup>。
+
+#### Reinforcement Learning with Verifiable Rewards (RLVR)
+
+可验证奖励强化学习（Reinforcement Learning with Verifiable Rewards，RLVR）让模型自己生成回答，再由验证器给奖励。数学题可以核对答案，编程题可以运行测试。只核对结果时，得到同一正确答案的不同解法都能得分<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a>, <a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
+
+<SvgDiagram src={trainingRlFeedback} caption="RLVR and RLHF feedback" height={423} lang="en" />
+
+Tülu 3 的奖励消融中，只用验证器的版本在 GSM8K 上优于额外叠加通用奖励模型分数的版本<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a></sup>。
+
+#### Reinforcement Learning from Human Feedback (RLHF)
+
+基于人类反馈的强化学习（Reinforcement Learning from Human Feedback，RLHF）适合摘要等有多种合理回答的任务。以 InstructGPT 为例，先用人工排序训练奖励模型，再用它给模型生成的新回答打分。经过强化学习后，同规模模型的回答比单做 SFT 更受标注员偏好<sup class="citation"><a href="#ref-5" aria-label="参考文献 5">[5]</a></sup>。
+
+一种常见的强化学习目标是提高期望奖励，同时用 KL 散度限制模型偏离参考策略<sup class="citation"><a href="#ref-5" aria-label="参考文献 5">[5]</a>, <a href="#ref-48" aria-label="参考文献 48">[48]</a></sup>。
+
+$$
+\max_\theta\;
+\mathbb{E}_{x\sim\mathcal D}\!\left[
+\mathbb{E}_{y\sim q_\theta(\cdot\mid x)}[r(x,y)]
+-\beta D_{\mathrm{KL}}\!\left(
+q_\theta(\cdot\mid x)\,\Vert\,q_{\mathrm{ref}}(\cdot\mid x)
+\right)\right].
+$$
+
+其中 $\mathcal D$ 是指令分布，$q_{\mathrm{ref}}$ 是参考策略，例如冻结的 SFT 模型。$\beta$ 控制 KL 惩罚的强度。RLVR 的奖励 $r(x,y)$ 来自验证器，经典 RLHF 的奖励来自用人工偏好训练的奖励模型。
+
+#### Policy Optimization
+
+强化学习（Reinforcement Learning，RL）可以用同一种算法优化验证器或奖励模型给出的分数。偏好对也可以直接用于训练<sup class="citation"><a href="#ref-49" aria-label="参考文献 49">[49]</a></sup>。
+
+<div class="table-scroll" role="region" aria-label="策略优化方法对照" tabIndex={0}>
+
+| 方法 | 核心区别 |
+| --- | --- |
+| PPO（Proximal Policy Optimization）<sup class="citation"><a href="#ref-50" aria-label="参考文献 50">[50]</a></sup> | 采样回答，用价值模型估计预期回报，再根据实际表现和预期的差异更新。用裁剪限制单个样本对更新的影响。 |
+| GRPO（Group Relative Policy Optimization）<sup class="citation"><a href="#ref-51" aria-label="参考文献 51">[51]</a></sup> | 同一题采样多条回答。用组内奖励作比较基准，省去单独的价值模型。 |
+| DPO（Direct Preference Optimization）<sup class="citation"><a href="#ref-52" aria-label="参考文献 52">[52]</a></sup> | 直接用同一题的偏好回答对训练。常规做法可以用固定数据，省去奖励模型和训练中的采样循环。 |
+
+</div>
+
+### Distillation
+
+知识蒸馏（Knowledge Distillation）用教师模型的输出训练学生模型。区分蒸馏方法时，可以看训练用的前缀来自固定数据还是由当前学生生成，以及学生学的是教师的示范回答还是教师给出的下一 token 概率分布<sup class="citation"><a href="#ref-55" aria-label="参考文献 55">[55]</a>, <a href="#ref-56" aria-label="参考文献 56">[56]</a></sup>。
+
+<SvgDiagram src={trainingDistillation} caption="Offline and on-policy distillation" height={340} lang="en" />
+
+**离线蒸馏。** 只拿得到教师的回答文本时，可以把它当作示范做 SFT。DeepSeek-R1 的蒸馏模型采用了这种做法。拿得到教师的下一 token 概率分布时，学生还可以学习教师对不同续写的相对偏好<sup class="citation"><a href="#ref-55" aria-label="参考文献 55">[55]</a>, <a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
+
+**On-Policy Distillation（OPD）。** 学生推理时要沿着自己生成的前缀继续写。只用固定数据训练，它可能很少遇到自己容易走偏的前缀。OPD 让学生在这些前缀上也能学习教师会怎样续写。在 XSum 摘要实验中，Agarwal 等发现，混入学生生成的序列或完全使用这类序列，得分都高于只用固定数据的蒸馏<sup class="citation"><a href="#ref-56" aria-label="参考文献 56">[56]</a></sup>。
+
+**Qwen3-8B 对照。** 强化学习和 OPD 从同一个离线蒸馏得到的 checkpoint 出发，训练只用数学和编程题。AIME 2024 每题采样 64 次，两者的平均正确率分别为 67.6% 和 74.4%，额外训练成本分别为 17,920 和 1,800 GPU 小时<sup class="citation"><a href="#ref-57" aria-label="参考文献 57">[57]</a></sup>。
+
+### Training Recipes
+
+以下是公开报告中的主要训练步骤。
+
+<div class="table-scroll" role="region" aria-label="训练配方对照" tabIndex={0}>
+
+| 模型 | 基础模型训练 | 后续步骤 |
+| --- | --- | --- |
+| **Kimi K3**<sup class="citation"><a href="#ref-37" aria-label="参考文献 37">[37]</a></sup> | 图文联合预训练 → 训练末期扩展到 1M 上下文 | SFT → 按领域和推理预算做 RL（含 RLVR 和模型判分）→ 多教师 OPD |
+| **DeepSeek-V4**<sup class="citation"><a href="#ref-58" aria-label="参考文献 58">[58]</a></sup> | 大规模预训练 → 中期加入智能体数据，并逐步扩展上下文 | 分领域 SFT → 分领域 GRPO（RLVR 或模型判分）→ 多教师 OPD |
+| **GLM-5**<sup class="citation"><a href="#ref-59" aria-label="参考文献 59">[59]</a></sup> | 通用预训练 → 用长上下文和智能体数据做中期训练 | 多任务 SFT → 推理 RL → 智能体 RL（含 RLVR）→ 通用 RL（混合奖励）→ 跨阶段 OPD |
+| **Qwen3-8B**<sup class="citation"><a href="#ref-57" aria-label="参考文献 57">[57]</a></sup> | 通用预训练 → 提高推理与代码数据比例 → 扩展长上下文 | 离线蒸馏（SFT）→ OPD |
+| **Olmo 3 Think**<sup class="citation"><a href="#ref-46" aria-label="参考文献 46">[46]</a></sup> | 通用预训练 → 针对数学、代码等做中期训练 → 长上下文扩展 | SFT → DPO → RLVR |
+
+</div>
+
+### Insight
+
+<div class="table-scroll" role="region" aria-label="训练方法研究对照" tabIndex={0}>
+
+| 工作 | 主要方向 | 方法 | 启示 |
+| --- | --- | --- | --- |
+| Reasoning with Sampling<sup class="citation"><a href="#ref-60" aria-label="参考文献 60">[60]</a></sup> | 推理时采样 · 减少后训练 | 在推理时重采样，让基础模型赋予较高概率的整段回答更容易被采到。 | 在 HumanEval 上，直接从 Qwen2.5-7B 基础模型采样、用低温采样和用 power sampling，分别得到 32.9%、52.4% 和 62.2%。GRPO 用 MATH 训练集做后训练，在代码评测 HumanEval 上得到 56.1%。在数学评测 MATH500 上，GRPO 得到 74.0%，power sampling 得到 70.6%。Power sampling 增加了每次作答的成本。下一步是在相同总算力下，比较哪些任务可以省去单独的后训练。 |
+| Synth / Baguettotron<sup class="citation"><a href="#ref-61" aria-label="参考文献 61">[61]</a></sup> | 合成数据 · 单阶段训练 | 从头训练时就加入合成指令与推理，让训练语料直接覆盖部分目标行为。 | Baguettotron 在单阶段训练后就能遵循指令。在 600M 模型的匹配 token 消融中，加入推理过程让开放题平均分从 22.0 升到 24.3。下一步是在更广的知识覆盖和更大模型上检验，哪些能力仍受益于单独的后训练。 |
+| Training Foundation Models with a Single Algorithm<sup class="citation"><a href="#ref-62" aria-label="参考文献 62">[62]</a></sup> | 训练目标 · 统一似然 | 把语料、示范和经过验证的模型回答纳入同一似然目标，训练中调整各自占比。 | 受控推理任务中，匹配总训练算力时，混合训练提高了准确率和解题覆盖率。下一步是在更大的通用模型上检验，何时该混合反馈，何时该集中训练某项能力。 |
+| Multi-Objective Control（MOC）<sup class="citation"><a href="#ref-63" aria-label="参考文献 63">[63]</a></sup> | 多目标训练 · 偏好条件化 | 把偏好权重作为输入，让一个模型学习多种目标取舍。 | 实验中的模型能响应训练时未见过的偏好权重。下一步是用真实用户的反馈检验这些权重能否表达他们对详略、风格和任务完成度的不同要求。 |
+
+</div>
+
+
+
+
+
+
+
+## Scaling laws
+
+前文讨论了模型怎样拟合目标分布。**Scaling laws（缩放定律）描述模型变大、训练数据增多时，验证损失会下降多少。** Kaplan 等发现，在一定范围内，损失随模型参数量、训练数据量和算力的变化都可以用幂律近似<sup class="citation"><a href="#ref-64" aria-label="参考文献 64">[64]</a>, <a href="#ref-65" aria-label="参考文献 65">[65]</a></sup>。
+
+### Power Laws
+
+记 $N$ 为模型参数量，$D$ 为训练中处理的 token 数，$L$ 为验证集上每个 token 的平均交叉熵。当语料足够多、训练数据很少重复时，Chinchilla 用下面的式子拟合预训练结束时的损失<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+
+$$
+\widehat L(N,D)=E+\frac{A}{N^\alpha}+\frac{B}{D^\beta}.
+$$
+
+* **容量和数据各自限制损失。** 固定 $D$ 时，增大模型只能降低 $A/N^\alpha$。固定 $N$ 时，多训练一些 token 只能降低 $B/D^\beta$。$E$ 是拟合的损失下限，理想情况下对应验证分布的每 token 熵。
+* **幂律意味着边际收益递减。** 当损失主要受数据量限制时，$L-E$ 近似随 $D^{-\beta}$ 下降。这在双对数坐标下接近直线。每次把 $D$ 翻倍，都会把数据项乘以 $2^{-\beta}$。剩余的损失越小，再翻倍带来的绝对降幅也越小<sup class="citation"><a href="#ref-65" aria-label="参考文献 65">[65]</a>, <a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+
+### Compute-Optimal Scaling
+
+对矩阵乘法占主要开销的 dense Transformer，训练算力约为 $C\approx 6ND$ FLOPs。固定 $C$ 时，模型越大，能训练的 token 就越少。把 $D\approx C/(6N)$ 代入损失式，一项随 $N$ 下降，另一项随 $N$ 上升。最低点给出这笔预算下损失最小的配置<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+
+<SvgDiagram src={scalingIsoflop} caption="IsoFLOP curves" height={434} lang="en" />
+
+$$
+N_{\mathrm{opt}}\propto C^{\beta/(\alpha+\beta)},\qquad
+D_{\mathrm{opt}}\propto C^{\alpha/(\alpha+\beta)}.
+$$
+
+* **模型和数据要一起放大。** 两个指数接近时，最优的 $N$ 和 $D$ 都约随 $\sqrt C$ 增长。按这一近似，算力增加到 4 倍，模型和 token 数各增加到约 2 倍<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+* **Chinchilla 的配置约为 $D=20N$。** 论文用 1.4T token 训练 70B 参数的模型，约合每个参数 20 个 token。这是原论文在该预算下选用的配比。相比算力相近的 280B Gopher，Chinchilla 用了约 4 倍的训练 token，在 The Pile 各评测子集上的每字节损失都更低<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+* **最优配置下的损失也服从幂律。** 把最优的 $N$ 和 $D$ 代回损失式，可得最小损失与下限的差距 $L_{\mathrm{opt}}-E\propto C^{-\alpha\beta/(\alpha+\beta)}$<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+* **最优配比取决于实验设定。** Kaplan 的早期拟合把更多新增算力分给模型规模。后续复现调整输出层的 FLOPs 口径、warmup 长度和各规模的优化超参数后，得到了接近 Chinchilla 的结果<sup class="citation"><a href="#ref-65" aria-label="参考文献 65">[65]</a>, <a href="#ref-67" aria-label="参考文献 67">[67]</a></sup>。
+
+### Scaling Laws for MoE
+
+前文的 MoE 把模型容量与每个 token 的计算量分开。记 $N$ 为总参数量，$N_a$ 为每个 token 激活的参数量。训练 FLOPs 约为 $C\approx c_{\mathrm{tok}}D$，其中 $c_{\mathrm{tok}}$ 是每个 token 的训练 FLOPs。它主要取决于实际执行的计算，包括被选中的专家和共享部分。因此，MoE 可以用 $N$、$N_a$ 和 $D$ 联合描述损失<sup class="citation"><a href="#ref-68" aria-label="参考文献 68">[68]</a>, <a href="#ref-74" aria-label="参考文献 74">[74]</a></sup>。
+
+* **固定激活参数量，可以增加总容量。** 保持专家大小和每个 token 选中的专家数，增加候选专家。这样每个 token 的专家计算量基本相同，模型可用的参数更多。Kimi K2 的小规模对照发现，在固定激活参数量下，增加专家总数降低了验证损失<sup class="citation"><a href="#ref-76" aria-label="参考文献 76">[76]</a></sup>。
+* **固定总参数和算力，可以在单个 token 的计算与训练 token 数之间取舍。** 减少激活参数可让模型在同一预算下训练更多 token，也会减少每个 token 能用到的参数。Abnar 等在部分配置中观察到，损失随稀疏度先降后升。因此，IsoFLOP 实验还需要比较激活比例 $N_a/N$<sup class="citation"><a href="#ref-74" aria-label="参考文献 74">[74]</a></sup>。
+
+### Scaling Laws for Experiment Design
+
+<div class="table-scroll" role="region" aria-label="缩放定律实验设计对照" tabIndex={0}>
+
+| 要决定什么 | 小规模怎么测 | 怎样用结果 |
+| --- | --- | --- |
+| 大模型的验证损失 | 固定模型族、数据配比、tokenizer 和验证集。改变 $N$ 与 $D$，用最终验证损失拟合曲线。学习率计划与各组训练长度匹配。 | 代入目标 $N,D$ 预测损失。留出一组较大的模型检验外推误差<sup class="citation"><a href="#ref-64" aria-label="参考文献 64">[64]</a>, <a href="#ref-66" aria-label="参考文献 66">[66]</a>, <a href="#ref-68" aria-label="参考文献 68">[68]</a>, <a href="#ref-71" aria-label="参考文献 71">[71]</a></sup>。 |
+| 固定算力下的模型与数据配比 | 设几档算力。每档训练不同的 $N,D$ 组合，找出 IsoFLOP 曲线的最低点。 | 用各档的最低点拟合 $N_{\mathrm{opt}}(C)$ 和 $D_{\mathrm{opt}}(C)$，外推目标预算的配比<sup class="citation"><a href="#ref-64" aria-label="参考文献 64">[64]</a>, <a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。DeepSeek LLM 还用这些最低点拟合算力与验证集每字节比特数（BPB）的关系，预测了 7B 和 67B 的验证损失<sup class="citation"><a href="#ref-69" aria-label="参考文献 69">[69]</a></sup>。 |
+| 模型结构 | 在几档规模上做等算力对照。例如比较参数量相近的深窄和浅宽模型。 | 分别拟合不同结构的曲线，检查损失排序是否随规模变化<sup class="citation"><a href="#ref-64" aria-label="参考文献 64">[64]</a>, <a href="#ref-68" aria-label="参考文献 68">[68]</a></sup>。 |
+| `lr` 和 `batch_size` | 联合扫描峰值学习率和每次更新的 token 数。batch 增大会减小梯度噪声，也会减少同一 token 预算下的更新次数。 | 用各规模上损失较低的配置拟合取值范围。采用 μP 时，可检验小模型的基准学习率能否迁移到更宽的模型<sup class="citation"><a href="#ref-64" aria-label="参考文献 64">[64]</a>, <a href="#ref-67" aria-label="参考文献 67">[67]</a>, <a href="#ref-68" aria-label="参考文献 68">[68]</a>, <a href="#ref-70" aria-label="参考文献 70">[70]</a></sup>。 |
+
+</div>
+
+### Insight
+
+<div class="table-scroll" role="region" aria-label="缩放定律研究对照" tabIndex={0}>
+
+| 工作 | 主要方向 | 方法 | 启示 |
+| --- | --- | --- | --- |
+| Chinchilla Scaling: A Replication Attempt<sup class="citation"><a href="#ref-77" aria-label="参考文献 77">[77]</a></sup> | 拟合误差 · 不确定性 | 从原论文的图中重建数据，重新拟合 Chinchilla 的联合损失模型。 | 原拟合提前停止，报告中的系数舍入又放大了预测误差。重新拟合后，结果更接近原论文另外两种方法。 |
+| Tokens-per-Parameter Coverage<sup class="citation"><a href="#ref-78" aria-label="参考文献 78">[78]</a></sup> | 实验取样 · 模型与数据的贡献 | 比较固定 $D/N$ 与覆盖更广配比的取样方式。 | 如果小实验都沿着 $D=20N$ 放大，模型和数据的收益很难分别估计。预测别的配比时，误差可能明显增大。 |
+| Prescriptive Scaling Laws for Data Constrained Training<sup class="citation"><a href="#ref-73" aria-label="参考文献 73">[73]</a></sup> | 有限数据 · 重复训练 | 在 Chinchilla 损失模型中加入与重复次数和模型容量相关的过拟合项。 | 新数据不足时，重复训练起初仍可能降低损失。重复过多后，验证损失可能回升，改变最优的模型大小和训练轮数。 |
+| Smooth Scaling Laws Hide Stepwise Token Learning<sup class="citation"><a href="#ref-72" aria-label="参考文献 72">[72]</a></sup> | 平均损失 · 学习动态 | 跟踪单个验证集 token 的损失，再汇总它们在不同阶段的变化。 | 平滑的平均曲线可以由许多错开的快速下降组成。平均损失会掩盖哪些样本先学会、哪些后学会。 |
+| LLMs on the Line<sup class="citation"><a href="#ref-75" aria-label="参考文献 75">[75]</a></sup> | 下游迁移 · 数据分布 | 更换预训练语料，在同一验证集上对比整体损失与下游任务损失。 | 相近的整体验证损失可以对应不同的任务损失。更换预训练语料时，需要重新检验这层关系。 |
+| Hinted Scaling Laws<sup class="citation"><a href="#ref-79" aria-label="参考文献 79">[79]</a></sup> | 下游外推 · 小模型接近零分 | 给难题加入不同程度的提示，让小模型也能产生可比较的正确率。 | 在 Delphi 模型族的 GSM8K 实验中，只用小模型的无提示成绩外推，低估了 13 个百分点。另一种做法用同一个能看到完整参考解答的教师模型，把它的 logits 与各小模型的 logits 混合。调整教师的权重可以改变提示强度。用这些评测结果外推，大模型无提示成绩的预测误差在 3 个百分点以内。 |
+
+</div>
+
+
+
+
+
+
+
+## Conclusion
+
+* **从序列分布到训练目标。** 自回归分解把联合分布写成一连串下一 token 的条件分布。交叉熵衡量 $q_\theta$ 对实际序列的预测效果。目标分布 $p$ 的熵决定损失下限，KL 散度衡量模型离这个下限还有多远。
+* **模型结构决定能拟合什么，以及每次预测要花多少计算。**
+  * Attention 决定如何读取历史。全量注意力保留逐 token 的 KV，GQA 和 MLA 减少每个 token 的缓存量。线性注意力则把历史汇总到固定大小的状态。
+  * FFN 变换每个位置的表示。MoE 只激活部分专家，让总参数量和每个 token 的计算量可以分别调整。
+* **训练决定模型从哪些数据和反馈中学习。**
+  * 预训练和中期训练都做下一 token 预测。通用语料覆盖知识、语言和代码，调整语料配比可以让模型多练习特定领域或任务。
+  * 后训练用示范、可验证结果和人类偏好进一步约束作答。蒸馏也可以用教师的完整回答，或在学生自己走到的前缀上提供下一 token 的概率。
+* **缩放定律把验证损失和训练预算联系起来。** 给定模型族和数据配比，可以先用小规模实验估计增加参数或训练 token 的边际收益，再外推目标算力下的配比。MoE 还要分别估计总参数量和激活参数量的影响。留出一组更大的实验，可以检验外推误差。
+
+
+
+## Epilogue: Compression and Intelligence
+
+编码端和解码端共用同一个 $q_\theta$，并且已知序列长度 $T$。算术编码（Arithmetic Coding）从区间 $I_0=[0,1)$ 开始。每一步按 $q_\theta(\cdot\mid x_{1:t-1})$ 把当前区间切成若干段，再保留实际 token $x_t$ 对应的那一段。解码端用已经恢复的前缀做同样的切分，就能逐步还原序列<sup class="citation"><a href="#ref-80" aria-label="参考文献 80">[80]</a></sup>。
+
+每一步都把区间宽度乘以实际 token 的条件概率。要用二进制码定位最后的区间，理想码长 $\ell_\theta$ 由区间宽度决定<sup class="citation"><a href="#ref-80" aria-label="参考文献 80">[80]</a></sup>。
+
+$$
+\begin{aligned}
+|I_T| &= \prod_{t=1}^{T}q_\theta(x_t\mid x_{1:t-1})=q_\theta(x_{1:T}),\\
+\ell_\theta(x_{1:T}) &= -\log_2 |I_T|
+= -\sum_{t=1}^{T}\log_2 q_\theta(x_t\mid x_{1:t-1}).
+\end{aligned}
+$$
+
+实际编码还会有取整和有限精度带来的开销。对理想码长按 $p$ 取期望，就得到前文用自然对数定义的交叉熵对应的比特数。
+
+$$
+\mathbb E_{x_{1:T}\sim p}\!\left[\ell_\theta(x_{1:T})\right]
+=\frac{L_{CE}}{\ln 2}
+=\frac{H_p}{\ln 2}
++\frac{D_{KL}(p\Vert q_\theta)}{\ln 2}.
+$$
+
+* **实际 token 的预测概率每翻一倍，理想码长就少 1 比特。** 如果模型把实际 token 的概率从 $1/8$ 提高到 $1/2$，这一步的理想码长就从 3 比特降到 1 比特。平均来看，熵给出无损编码的下限，KL 散度对应使用模型分布多花的比特数<sup class="citation"><a href="#ref-3" aria-label="参考文献 3">[3]</a>, <a href="#ref-80" aria-label="参考文献 80">[80]</a></sup>。
+* **模型本身也可能要传输。** 如果解码端还没有模型，总码长要加上模型的描述长度。大模型在每个 token 上省下的比特，要累积到足够多的数据上，才可能抵消更大的模型开销。这给缩放定律多加了一个条件。训练时要考虑算力预算，拿模型做压缩时还要看有多少数据能共用这份权重<sup class="citation"><a href="#ref-80" aria-label="参考文献 80">[80]</a></sup>。
+
+「压缩即智能」的直觉是，一条可复用的规律能让许多新样本更容易预测。以加法为例，学会进位规则，就能用它解没见过的算式。
+
+* **码长能反映哪些能力，取决于用什么语料。** Huang 等发现，相关领域语料的码长与下游成绩相关。把数学语料换成通用网页后，码长与数学成绩的相关性明显变弱<sup class="citation"><a href="#ref-81" aria-label="参考文献 81">[81]</a></sup>。
+* **用新样本检验规律能否复用。** KoLMogorov-Test 用短程序复现给定序列。Schema 让模型通过交互检验和修正写成程序的规则<sup class="citation"><a href="#ref-82" aria-label="参考文献 82">[82]</a>, <a href="#ref-83" aria-label="参考文献 83">[83]</a></sup>。沿着这个方向，可以固定推理和交互预算，比较模型需要多少次观察才能归纳出可用于新关卡的规则。
+
+
+
+## References
+
+- <span id="ref-1">[1]</span> Brown et al. (2020). [Language Models are Few-Shot Learners](https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html "Advances in Neural Information Processing Systems, 33, 1877–1901. 正文所引位置 § 2.1")
+- <span id="ref-2">[2]</span> Kerridge (1961). [Inaccuracy and Inference](https://doi.org/10.1111/j.2517-6161.1961.tb00404.x "Journal of the Royal Statistical Society. Series B (Methodological), 23(1), 184–194.")
+- <span id="ref-3">[3]</span> Shannon (1948). [A Mathematical Theory of Communication](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x "The Bell System Technical Journal, 27(3), 379–423. 正文所引位置 § 6")
+- <span id="ref-4">[4]</span> Kullback & Leibler (1951). [On Information and Sufficiency](https://doi.org/10.1214/aoms/1177729694 "The Annals of Mathematical Statistics, 22(1), 79–86. 正文所引位置 pp. 79–80")
+- <span id="ref-5">[5]</span> Ouyang et al. (2022). [Training language models to follow instructions with human feedback](https://proceedings.neurips.cc/paper_files/paper/2022/hash/b1efde53be364a73914f58805a001731-Abstract-Conference.html "Advances in Neural Information Processing Systems, 35, 27730–27744. 正文所引位置 §3.1、§3.5、§4.1 与 Figure 1")
+- <span id="ref-6">[6]</span> Jelinek et al. (1977). [Perplexity—a measure of the difficulty of speech recognition tasks](https://doi.org/10.1121/1.2016299 "The Journal of the Acoustical Society of America, 62(S1), S63.")
+- <span id="ref-7">[7]</span> Vaswani et al. (2017). [Attention Is All You Need](https://arxiv.org/html/1706.03762v7 "正文所引位置 § 3")
+- <span id="ref-8">[8]</span> Xiong et al. (2020). [On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html "ICML 2020. 翻译实验见 §4.2, Figure 4")
+- <span id="ref-9">[9]</span> Su et al. (2021). [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864 "翻译实验见 §4.1, Table 1")
+- <span id="ref-10">[10]</span> Shazeer (2020). [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202 "T5 对照见 §3, Table 1")
+- <span id="ref-11">[11]</span> Zhang & Sennrich (2019). [Root Mean Square Layer Normalization](https://papers.nips.cc/paper_files/paper/2019/hash/1e8a19426224ca89e83cef47f1e7f53b-Abstract.html "Advances in Neural Information Processing Systems, 32.")
+- <span id="ref-12">[12]</span> Wang et al. (2022). [What Language Model Architecture and Pretraining Objective Work Best for Zero-Shot Generalization?](https://proceedings.mlr.press/v162/wang22u.html "Proceedings of the 39th International Conference on Machine Learning. 正文所引位置 §4.1, Table 1")
+- <span id="ref-13">[13]</span> Hashimoto (2026). [Stanford CS336 Lecture 03: Architectures, Hyperparameters](https://github.com/stanford-cs336/lectures/blob/main/lecture_03.pdf "RoPE 图例改绘自第 32 页")
+- <span id="ref-14">[14]</span> Narang et al. (2021). [Do Transformer Modifications Transfer Across Implementations and Applications?](https://aclanthology.org/2021.emnlp-main.465/ "EMNLP 2021. 正文所引位置 §3.1, Table 1")
+- <span id="ref-15">[15]</span> Ivanov et al. (2021). [Data Movement Is All You Need: A Case Study on Optimizing Transformers](https://proceedings.mlsys.org/paper_files/paper/2021/file/bc86e95606a6392f51f95a8de106728d-Paper.pdf "MLSys 2021. 正文所引位置 §3.2, Table 1")
+- <span id="ref-17">[17]</span> Katharopoulos et al. (2020). [Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention](https://proceedings.mlr.press/v119/katharopoulos20a.html "ICML 2020. Causal recurrence 见 §3.3–3.4")
+- <span id="ref-18">[18]</span> Hashimoto (2026). [Stanford CS336 Lecture 04: Attention Alternatives and Mixture of Experts](https://github.com/stanford-cs336/lectures/blob/main/lecture_04.pdf "线性注意力、Mamba-2、Gated DeltaNet、混合层和 DSA 见第 4–13 页")
+- <span id="ref-19">[19]</span> Yang et al. (2025). [Gated Delta Networks: Improving Mamba2 with Delta Rule](https://openreview.net/notes/edits/attachment?id=zgJUncpCWp&name=pdf "ICLR 2025. 更新规则和合成检索对照见 Tables 1–2")
+- <span id="ref-20">[20]</span> Yang et al. (2024). [Gated Linear Attention Transformers with Hardware-Efficient Training](https://arxiv.org/abs/2312.06635 "ICML 2024")
+- <span id="ref-21">[21]</span> Kimi Team (2025). [Kimi Linear: An Expressive, Efficient Attention Architecture](https://arxiv.org/html/2510.26692v2 "KDA 见 §3，合成任务与比例消融见 §5.1–5.2")
+- <span id="ref-22">[22]</span> Qwen Team (2026). [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B "Model Overview 中的 Language Model 架构")
+- <span id="ref-23">[23]</span> Gemma Team (2024). [Gemma 2: Improving Open Language Models at a Practical Size](https://arxiv.org/html/2408.00118 "滑窗推理对照见 Table 10")
+- <span id="ref-24">[24]</span> DeepSeek-AI (2025). [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp "DSA 的机制与 V3.1-Terminus 对照")
+- <span id="ref-25">[25]</span> Ainslie et al. (2023). [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://aclanthology.org/2023.emnlp-main.298/ "EMNLP 2023. 正文所引位置 §3.2, Table 1")
+- <span id="ref-26">[26]</span> DeepSeek-AI (2024). [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/html/2405.04434 "MHA/GQA/MQA 对照见 Appendix D.1, Table 8")
+- <span id="ref-27">[27]</span> Dao & Gu (2024). [Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality](https://arxiv.org/html/2405.21060v1 "ICML 2024. 标量递推与 Mamba-2 见 §5、§7")
+- <span id="ref-28">[28]</span> DeepSeek-AI (2025). [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/html/2512.02556 "DSA 机制和计算量见 §2.1")
+- <span id="ref-29">[29]</span> DeepSeek-AI (2024). [DeepSeek-V3 Technical Report](https://arxiv.org/html/2412.19437 "MLA 机制见 §2.1.1，缓存维度和模型层数见 §4.2")
+- <span id="ref-30">[30]</span> Guo et al. (2025). [DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning](https://www.nature.com/articles/s41586-025-09422-z "Nature 645, 633–638"). MLA 的缓存维度和层数见 [DeepSeek-R1 官方模型配置](https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json)。训练细节与评测以 [DeepSeek-R1 技术报告修订版](https://arxiv.org/html/2501.12948v2 "R1-Zero 的 AIME 训练曲线见 §2.3、Figure 1，PPO 与 GRPO 对照见 Appendix A.3、Figure 4，蒸馏与 RL 对照见 Appendix F.1、Table 16") 为准。
+- <span id="ref-31">[31]</span> Zhao et al. (2025). [Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures](https://arxiv.org/html/2505.09343 "ISCA 2025. BF16 KV 缓存量对照见 §2.1.2, Table 1")
+- <span id="ref-32">[32]</span> Dai et al. (2024). [DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models](https://arxiv.org/html/2401.06066 "MoE 结构见 §2–3，dense 和 Switch 对照见 Table 1，细分和共享专家消融见 §4.4、Figure 3")
+- <span id="ref-33">[33]</span> DeepSeek-AI (2026). [DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash "路由与共享专家规格见 Architecture")。10 月版见 [DeepSeek-V4.1-Flash-1017 官方推理配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/inference/config.json)。
+- <span id="ref-34">[34]</span> Qwen Team (2026). [Qwen3.8-2.4T-A95B](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B "路由与共享专家规格见 Model Overview")。
+- <span id="ref-35">[35]</span> Elango et al. (2026). [LatentMoE: Toward Optimal Accuracy per FLOP and Parameter in Mixture of Experts](https://arxiv.org/html/2601.18089 "低维专家见 §3，95B 对照见 §4.2、Table 3")。
+- <span id="ref-36">[36]</span> NVIDIA (2026). [Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning](https://arxiv.org/html/2606.15007 "LatentMoE 见 §2.1")。
+- <span id="ref-37">[37]</span> Kimi Team (2026). [Kimi K3: Open Frontier Intelligence](https://arxiv.org/html/2607.24653v2 "Stable LatentMoE 见 §2.3.1，基础训练和上下文扩展见 §3.3，后训练顺序见 §4.1")。专家规格见 [Kimi K3.1 Pro 模型卡](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)。
+- <span id="ref-38">[38]</span> Baidu (2026). [ERNIE 5.5 Flash Base](https://huggingface.co/baidu/ERNIE-5.5-Flash-Base "Multi-Router Latent MoE 见 Architecture")。多路由头及其对照见 Zhao et al. (2026). [Multi-View Latent MoE: Letting Every Router Shape Expert Computation](https://arxiv.org/html/2610.40577 "Multi-Router 见 §3.2，对照见 Table 1")。
+- <span id="ref-39">[39]</span> Geiping et al. (2025). [Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach](https://arxiv.org/abs/2502.05171 "Huginn 的深度循环结构")。4B 模型的循环次数对照见 Ladhak et al. (2026). [One Model to Loop Them All: Elastic Latent Recurrence for Language Models](https://arxiv.org/html/2610.12582 "§4.2、Figure 2")。
+- <span id="ref-40">[40]</span> Kimi Team (2026). [Attention Residuals](https://arxiv.org/pdf/2603.15031 "跨层注意力与分块设计见 §3，16 层消融见 §5.3、Table 4")。
+- <span id="ref-41">[41]</span> Jiao et al. (2026). [Improving Parameter Utilization by Sharing Neural Experts Across Layers in Transformers](https://arxiv.org/html/2609.22199 "跨层专家池见 §2，匹配参数和激活计算量的对照见 Figure 5")。
+- <span id="ref-42">[42]</span> Hwang, Wang & Gu (2026). [Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](https://arxiv.org/html/2507.07955 "分层架构和动态分块见 §2，语言建模对照见 §3.1、Table 2")。
+- <span id="ref-43">[43]</span> Cheng et al. (2026). [Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/html/2601.07372 "条件查找见 §2，匹配参数预算的对照见 Table 1")。
+- <span id="ref-44">[44]</span> Cai et al. (2026). [Universal Test-Time Training](https://arxiv.org/html/2610.05484 "跨层共享记忆和长上下文检索对照见 §3–4")。
+- <span id="ref-45">[45]</span> Hashimoto (2026). [Stanford CS336 Lecture 15: After Pretraining (Mid/Post Training)](https://github.com/stanford-cs336/lectures/blob/main/lecture_15.pdf "目标行为与预训练数据的差距见第 4 页，指令数据混入预训练见第 29–30 页")。
+- <span id="ref-46">[46]</span> Team Olmo (2025). [Olmo 3](https://arxiv.org/html/2512.13961v2 "基础模型各阶段见 §2.1、Figure 2，中期训练消融见 §3.5.4、Table 10，Olmo 3 Think 配方见 §4.2–4.4")。
+- <span id="ref-47">[47]</span> Grattafiori et al. (2024). [The Llama 3 Herd of Models](https://arxiv.org/html/2407.21783 "SFT 的目标 token 与 prompt 掩码见 §4.1.3")。
+- <span id="ref-48">[48]</span> Lambert et al. (2024). [Tülu 3: Pushing Frontiers in Open Language Model Post-Training](https://arxiv.org/html/2411.15124v3 "SFT 数学数据消融见 Table 10，PPO 与 DPO 的对照见 §5.4.1、Figure 17，RLVR 奖励消融见 §6、Figure 22")。
+- <span id="ref-49">[49]</span> Hashimoto (2026). [Stanford CS336 Lecture 16: Post-Training 2 — Reinforcement Learning from Verifiable Rewards](https://github.com/stanford-cs336/lectures/blob/main/lecture_16.pdf "PPO、DPO 与 GRPO 的对照见第 17–19 页，DeepSeek-R1 蒸馏见第 37 页")。
+- <span id="ref-50">[50]</span> Schulman et al. (2017). [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347 "裁剪目标见 §3")。
+- <span id="ref-51">[51]</span> Shao et al. (2024). [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/html/2402.03300 "PPO 与 GRPO 的基线对照见 §4.1、Figure 4")。
+- <span id="ref-52">[52]</span> Rafailov et al. (2023). [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/html/2305.18290v3 "成对偏好目标见 §4")。
+- <span id="ref-55">[55]</span> Hinton, Vinyals & Dean (2015). [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531 "用教师概率作为软目标")。语言模型的序列级做法见 Kim & Rush (2016). [Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/ "词级和序列级蒸馏")。
+- <span id="ref-56">[56]</span> Agarwal et al. (2024). [On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes](https://arxiv.org/html/2306.13649 "学生采样和教师反馈见 §3.1，XSum 对照见 Appendix A.3、Figures A.12–A.13")。
+- <span id="ref-57">[57]</span> Qwen Team (2025). [Qwen3 Technical Report](https://arxiv.org/html/2505.09388 "三段预训练见 §3.2，大小模型蒸馏见 §4.5，8B 模型的强化学习与 on-policy distillation 对照见 Table 21")。
+- <span id="ref-58">[58]</span> DeepSeek-AI (2026). [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/html/2606.19348 "中期数据与上下文见 §4.1–4.2，专项模型和 on-policy distillation 见 §5.1")。
+- <span id="ref-59">[59]</span> GLM-5 Team (2026). [GLM-5: from Vibe Coding to Agentic Engineering](https://arxiv.org/html/2602.15763 "训练顺序见 Figure 5、§2.3 和 §3，跨阶段蒸馏见 §3.5")。
+- <span id="ref-60">[60]</span> Karan & Du (2025). [Reasoning with Sampling: Your Base Model is Smarter Than You Think](https://arxiv.org/html/2510.14901 "推理采样与 GRPO 对照见 §5.1、Table 1，额外推理开销见 §5.2")。
+- <span id="ref-61">[61]</span> Langlais et al. (2026). [It’s All Training: A Fully Synthetic Single-Stage Recipe for LLMs](https://arxiv.org/html/2609.37891 "单阶段训练见 §4，匹配 token 的推理数据消融见 §4.2、Table 9")。
+- <span id="ref-62">[62]</span> Song et al. (2026). [Training Foundation Models with a Single Algorithm](https://arxiv.org/html/2610.40564 "统一似然目标见 §3，同算力下的准确率与覆盖率对照见 Figure 1、§5.1")。
+- <span id="ref-63">[63]</span> He et al. (2026). [One Model for All: Multi-Objective Controllable Language Models](https://arxiv.org/html/2604.04497 "偏好条件化训练见 §2，未见偏好权重的对照见 §3.3、Figure 4")。
+- <span id="ref-64">[64]</span> Hashimoto (2026). [Stanford CS336 Lecture 09: Scaling Laws — Basics](https://github.com/stanford-cs336/lectures/blob/main/lecture_09.pdf "幂律直觉见第 13–20 页，结构和超参数见第 29–42 页，联合缩放与 IsoFLOP 见第 43–53 页")。
+- <span id="ref-65">[65]</span> Kaplan et al. (2020). [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361 "单变量幂律见 Figure 1，算力分配见 §6")。
+- <span id="ref-66">[66]</span> Hoffmann et al. (2022). [Training Compute-Optimal Large Language Models](https://arxiv.org/html/2203.15556 "IsoFLOP 见 §3.2、Figure 3，联合损失模型和最优分配见 §3.3–3.4，与 Gopher 的比较见 §4.2.1")。
+- <span id="ref-67">[67]</span> Porian et al. (2024). [Resolving Discrepancies in Compute-Optimal Scaling of Language Models](https://arxiv.org/html/2406.19146v4 "Kaplan 与 Chinchilla 的复现见 §3，学习率与 batch 联合扫描见 §3.5、Figure 3")。
+- <span id="ref-68">[68]</span> Hashimoto (2026). [Stanford CS336 Lecture 11: Scaling — Case Study and Details](https://github.com/stanford-cs336/lectures/blob/main/lecture_11.pdf "MiniCPM、DeepSeek 和 MoE 案例见第 5–30 页，超参数拟合与 μP 见第 31–58 页")。
+- <span id="ref-69">[69]</span> DeepSeek-AI (2024). [DeepSeek LLM: Scaling Open-Source Language Models with Longtermism](https://arxiv.org/html/2401.02954 "学习率与 batch 拟合见 §3.1，7B 和 67B 的损失预测见 §3.2、Figure 5")。
+- <span id="ref-70">[70]</span> Yang et al. (2022). [Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer](https://arxiv.org/abs/2203.03466 "最大更新参数化（μP）与学习率迁移")。
+- <span id="ref-71">[71]</span> Weng (2026). [Scaling Laws, Carefully](https://lilianweng.github.io/posts/2026-06-24-scaling-laws/ "幂律的可能解释、有限数据下的缩放与拟合敏感性")。
+- <span id="ref-72">[72]</span> Wang et al. (2026). [Smooth Scaling Laws Hide Stepwise Token Learning](https://arxiv.org/html/2606.29858v3 "单个 token 的损失轨迹与总体损失变化见 Figure 1")。
+- <span id="ref-73">[73]</span> Lovelace et al. (2026). [Prescriptive Scaling Laws for Data Constrained Training](https://arxiv.org/html/2605.01640v2 "数据重复与过拟合项见 §4")。
+- <span id="ref-74">[74]</span> Abnar et al. (2025). [Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models](https://arxiv.org/html/2501.12370 "MoE 的总参数、激活参数与 IsoFLOP 曲面见 Figure 1")。
+- <span id="ref-75">[75]</span> Mayilvahanan et al. (2025). [LLMs on the Line: Data Determines Loss-to-Loss Scaling Laws](https://arxiv.org/html/2502.12120 "预训练语料对任务损失映射的影响见 §4.1、Figure 4 与 Appendix G")。
+- <span id="ref-76">[76]</span> Kimi Team (2025). [Kimi K2: Open Agentic Intelligence](https://arxiv.org/html/2507.20534 "固定激活参数与改变专家总数的对照见 §2.3、Figure 5")。
+- <span id="ref-77">[77]</span> Besiroglu et al. (2024). [Chinchilla Scaling: A Replication Attempt](https://arxiv.org/html/2404.10102 "第三种方法的重新拟合、舍入误差和置信区间见 §3")。
+- <span id="ref-78">[78]</span> Kricheli et al. (2026). [Tokens-per-Parameter Coverage Is Critical for Robust LLM Scaling Law Extrapolation](https://arxiv.org/html/2605.08541v4 "固定 token/参数比时的估计困难与留出实验见 Proposition 2、Table 5")。
+- <span id="ref-79">[79]</span> van Adrichem et al. (2026). [Hinted Scaling Laws](https://arxiv.org/html/2611.02270 "Delphi 预训练模型的 GSM8K 正确率外推")。
+- <span id="ref-80">[80]</span> Delétang et al. (2024). [Language Modeling Is Compression](https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf "ICLR 2024. 算术编码与对数损失见 §2")。
+- <span id="ref-81">[81]</span> Huang et al. (2024). [Compression Represents Intelligence Linearly](https://openreview.net/pdf?id=SHMj84U5SH "COLM 2024. 整体相关性与跨领域语料对照见 §4.1–4.2、Figures 1 与 6")。
+- <span id="ref-82">[82]</span> Yoran et al. (2025). [The Kolmogorov Test: Compression by Code Generation](https://proceedings.iclr.cc/paper_files/paper/2025/file/db1d69ee01c2b42554f8e14e6f8ca8b6-Paper-Conference.pdf "ICLR 2025. 评测定义与长度泛化见 §3、§5.2–5.3")。
+- <span id="ref-83">[83]</span> Zeng et al. (2026). [Schema: Discovering Unknown Environments via Agentic Program Induction](https://arxiv.org/html/2609.39140v1 "arXiv 预印本。程序归纳与 ARC-AGI-3 公开游戏对照见 §3、§4.1、Figure 3")。

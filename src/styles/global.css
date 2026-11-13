@@ -421,6 +421,15 @@ main {
   margin: 0 0 6px;
 }
 
+.toc-mobile .toc-sub .toc-sub {
+  margin: 4px 0 0;
+  padding-left: 12px;
+}
+
+.toc-mobile .toc-sub .toc-sub li {
+  margin: 0 0 4px;
+}
+
 .toc-desktop {
   display: none;
   min-width: 0;
@@ -482,6 +491,16 @@ main {
   font-size: 13px;
 }
 
+.toc-desktop .toc-sub .toc-sub {
+  margin: 4px 0 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--rule);
+}
+
+.toc-desktop .toc-sub .toc-sub li {
+  margin: 0 0 4px;
+}
+
 .toc-mobile > ol,
 .toc-desktop .toc-scroll > ol {
   display: grid;
@@ -519,6 +538,15 @@ main {
   margin: 32px 0 12px;
   font-size: 21px;
   line-height: 30px;
+  font-weight: 650;
+  letter-spacing: normal;
+  scroll-margin-top: 24px;
+}
+
+.prose h4 {
+  margin: 28px 0 10px;
+  font-size: 18px;
+  line-height: 27px;
   font-weight: 650;
   letter-spacing: normal;
   scroll-margin-top: 24px;
@@ -645,6 +673,25 @@ main {
   margin: 32px 0;
   padding: 0 0 0 20px;
   border-left: 2px solid var(--rule);
+  color: var(--muted);
+}
+
+.prose .katex {
+  font-size: 1.05em;
+}
+
+.prose .katex-display {
+  margin: 28px 0;
+  padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose .katex-display > .katex {
+  font-size: 1.1em;
+}
+
+.prose .katex-display .tag {
   color: var(--muted);
 }
 

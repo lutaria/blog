@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="310" viewBox="0 0 704 310" role="img" aria-labelledby="title desc">
+  <title id="title">RLVR 与经典 RLHF 的奖励来源</title>
+  <desc id="desc">策略模型对训练指令采样多条回答。RLVR 使用规则验证器评分，经典 RLHF 使用由人工偏好训练的奖励模型。奖励用于更新策略，更新后的策略继续采样。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#7f91a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="verifier-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#4d7bad" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="preference-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#a66b3e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="704" height="310" rx="14" fill="#fff"/>
+  <g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M624 121V38H87v83" stroke="#7f91a5" marker-end="url(#arrow)"/>
+    <path d="M145 153h30" stroke="#7f91a5" marker-end="url(#arrow)"/>
+    <path d="M313 153h21v-55h24" stroke="#4d7bad" marker-end="url(#verifier-arrow)"/>
+    <path d="M313 153h21v55h24" stroke="#a66b3e" marker-end="url(#preference-arrow)"/>
+    <path d="M507 98h24v55" stroke="#4d7bad"/>
+    <path d="M507 208h24v-55" stroke="#a66b3e"/>
+    <path d="M531 153h33" stroke="#7f91a5" marker-end="url(#arrow)"/>
+    <path d="M435 260v-17" stroke="#a66b3e" stroke-dasharray="4 3" marker-end="url(#preference-arrow)"/>
+  </g>
+  <rect x="28" y="125" width="117" height="56" rx="7" fill="#f1f5f9"/>
+  <rect x="179" y="125" width="134" height="56" rx="7" fill="#f1f5f9"/>
+  <rect x="362" y="70" width="145" height="56" rx="7" fill="#e2effc"/>
+  <rect x="362" y="180" width="145" height="56" rx="7" fill="#fbead9"/>
+  <rect x="568" y="125" width="112" height="56" rx="7" fill="#f1f5f9"/>
+  <rect x="362" y="261" width="145" height="32" rx="7" fill="#fff7ef" stroke="#e9cdb6"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" text-anchor="middle" fill="#192a40">
+    <text x="355" y="27" font-size="14" fill="#52677e">更新后的策略用于下一轮采样</text>
+    <g font-size="17">
+      <text x="86.5" y="150">策略模型</text>
+      <text x="246" y="159">采样多条回答</text>
+      <text x="624" y="150">更新策略</text>
+      <text x="434.5" y="105" fill="#225a96">规则验证器</text>
+      <text x="434.5" y="215" fill="#824319">奖励模型</text>
+    </g>
+    <g font-size="13">
+      <text x="86.5" y="169" fill="#52677e">读取训练指令</text>
+      <text x="624" y="169" fill="#52677e">使用采样奖励</text>
+      <text x="434.5" y="88" fill="#225a96">RLVR</text>
+      <text x="434.5" y="198" fill="#824319">经典 RLHF</text>
+      <text x="434.5" y="282" fill="#824319">人工排序的回答</text>
+    </g>
+    <text x="478" y="253" font-size="12" fill="#824319">训练</text>
+  </g>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="294" viewBox="0 0 680 294" role="img" aria-labelledby="title desc">
+  <title id="title">线性注意力与门控变体怎样更新状态</title>
+  <desc id="desc">四行依次对比线性注意力、Mamba-2、Gated DeltaNet 和 KDA。线性注意力直接保留旧状态。Mamba-2 与 Gated DeltaNet 用每个 head 的标量遗忘门。KDA 用逐 key 通道的遗忘门。后两者用衰减后状态预测当前 key 的 value，按写入门把误差写回。</desc>
+  <rect width="680" height="294" rx="14" fill="#fff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
+    <text x="24" y="35" font-size="20" font-weight="650">矩阵状态更新</text>
+    <text x="656" y="35" text-anchor="end" font-size="15" fill="#465970">新状态 = 保留的旧状态 + 本步写入</text>
+    <g font-size="14" font-weight="600">
+      <text x="24" y="71" fill="#465970">机制</text>
+      <!-- H with an overline: plain H plus a drawn bar; runs use fixed slots so -->
+      <!-- the bar stays over the letter whatever font the reader's system picks. -->
+      <g fill="#225a96">
+        <text x="208" y="71" textLength="84" lengthAdjust="spacingAndGlyphs">保留的旧状态</text>
+        <text x="296" y="71" textLength="11.7" lengthAdjust="spacingAndGlyphs">H</text>
+        <path d="M296.8 58.5H306.9" fill="none" stroke="#225a96" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+      <text x="404" y="71" fill="#8d4b1f">本步写入</text>
+    </g>
+    <g stroke="#e0e6ef" stroke-width="1">
+      <path d="M24 82H656 M24 122H656 M24 162H656 M24 202H656 M24 242H656"/>
+    </g>
+    <g fill="#e8f1fc">
+      <rect x="198" y="88" width="164" height="28" rx="6"/>
+      <rect x="198" y="128" width="164" height="28" rx="6"/>
+      <rect x="198" y="168" width="164" height="28" rx="6"/>
+      <rect x="198" y="208" width="164" height="28" rx="6"/>
+    </g>
+    <g fill="#fbede1">
+      <rect x="394" y="88" width="262" height="28" rx="6"/>
+      <rect x="394" y="128" width="262" height="28" rx="6"/>
+      <rect x="394" y="168" width="262" height="28" rx="6"/>
+      <rect x="394" y="208" width="262" height="28" rx="6"/>
+    </g>
+    <g font-size="16" font-weight="600">
+      <text x="24" y="108">线性注意力</text>
+      <text x="24" y="148">Mamba-2</text>
+      <text x="24" y="188">Gated DeltaNet</text>
+      <text x="24" y="228">KDA</text>
+    </g>
+    <g font-size="16">
+      <text x="208" y="108">Hₜ₋₁</text>
+      <text x="208" y="148">αₜ Hₜ₋₁</text>
+      <text x="208" y="188">αₜ Hₜ₋₁</text>
+      <!-- diag(alpha-vector_t) H_{t-1}: the vector arrow over alpha is drawn as a path, not a combining mark -->
+      <text x="208" y="228" textLength="40.8" lengthAdjust="spacingAndGlyphs">diag(</text>
+      <text x="248.8" y="228" textLength="10.5" lengthAdjust="spacingAndGlyphs">α</text>
+      <text x="259.3" y="228">ₜ) Hₜ₋₁</text>
+      <g fill="none" stroke="#192a40" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M249.9 217H255.4"/>
+        <path d="M254.6 215.2 257.2 217l-2.6 1.8"/>
+      </g>
+      <text x="404" y="108">kₜ vₜᵀ</text>
+      <text x="404" y="148">kₜ vₜᵀ</text>
+      <g>
+        <text x="404" y="188" textLength="78" lengthAdjust="spacingAndGlyphs">βₜ kₜ (vₜ −</text>
+        <text x="486.2" y="188" textLength="12" lengthAdjust="spacingAndGlyphs">H</text>
+        <text x="498.2" y="188">ᵀ kₜ)ᵀ</text>
+        <path d="M487.1 173.8H497.4" fill="none" stroke="#192a40" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+      <g>
+        <text x="404" y="228" textLength="78" lengthAdjust="spacingAndGlyphs">βₜ kₜ (vₜ −</text>
+        <text x="486.2" y="228" textLength="12" lengthAdjust="spacingAndGlyphs">H</text>
+        <text x="498.2" y="228">ᵀ kₜ)ᵀ</text>
+        <path d="M487.1 213.8H497.4" fill="none" stroke="#192a40" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g fill="#64758a" font-size="16" text-anchor="middle">
+      <text x="378" y="108">+</text>
+      <text x="378" y="148">+</text>
+      <text x="378" y="188">+</text>
+      <text x="378" y="228">+</text>
+    </g>
+    <!-- legend: scalar gate alpha_t and per-channel vector gate alpha-vector_t -->
+    <text x="24" y="270" fill="#465970" font-size="14" textLength="125.4" lengthAdjust="spacingAndGlyphs">αₜ：标量遗忘门　　</text>
+    <text x="149.4" y="270" fill="#465970" font-size="14" textLength="9.2" lengthAdjust="spacingAndGlyphs">α</text>
+    <text x="158.6" y="270" fill="#465970" font-size="14">ₜ：逐 key 通道遗忘门　　βₜ：写入门</text>
+    <g fill="none" stroke="#465970" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150.1 260.4H154.6"/>
+      <path d="M153.8 258.8 156.3 260.4l-2.5 1.6"/>
+    </g>
+  </g>
+</svg>

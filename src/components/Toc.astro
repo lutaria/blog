@@ -1,0 +1,19 @@
+---
+import type { TocNode } from '../lib/toc';
+
+interface Props {
+  nodes: TocNode[];
+  nested?: boolean;
+}
+
+const { nodes, nested = false } = Astro.props;
+---
+
+<ol class={nested ? 'toc-sub' : undefined}>
+  {nodes.map(({ heading, children }) => (
+    <li lang="zh-CN">
+      <a href={`#${heading.slug}`}>{heading.text}</a>
+      {children.length > 0 && <Astro.self nodes={children} nested />}
+    </li>
+  ))}
+</ol>

@@ -6,7 +6,7 @@ Source Notes 是一个静态 Astro 个人博客。文章由人类作者撰写，
 
 ## 项目结构
 
-- `src/blog/`：文章内容，支持 Markdown 与 MDX，也支持子目录。
+- `src/blog/`：文章内容，支持 Markdown 与 MDX，也支持子目录；正文可用 LaTeX 写公式。
 - `src/pages/`：首页、文章、标签、搜索与 RSS 路由。
 - `src/components/`：文章列表、代码块、Mermaid 图表与路径预览。
 - `shared/`：文章直接导入的共享代码和流程图，不在文章里另复制一份。

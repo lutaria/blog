@@ -5,15 +5,20 @@ interface Props {
   src: string;
   caption: string;
   height?: number;
+  /** Caption language; article captions are Chinese unless stated otherwise. */
+  lang?: string;
 }
 
-const { src, caption, height = 1040 } = Astro.props;
+const { src, caption, height = 1040, lang = 'zh-CN' } = Astro.props;
 // Vite's dev asset URL can omit the base; built assets already include it.
 const diagramSrc =
   src.startsWith('/') && !src.startsWith('//') && !src.startsWith(base) ? url(src) : src;
+const openLabel = lang.startsWith('zh')
+  ? `打开原尺寸图：${caption}`
+  : `Open full-size figure: ${caption}`;
 ---
-<figure class="svg-diagram" lang="zh-CN">
-  <a class="svg-link" href={diagramSrc} target="_blank" rel="noreferrer" aria-label={`打开原尺寸图：${caption}`}>
+<figure class="svg-diagram" lang={lang}>
+  <a class="svg-link" href={diagramSrc} target="_blank" rel="noreferrer" aria-label={openLabel}>
     <img src={diagramSrc} alt={caption} width="960" height={height} loading="lazy" decoding="async" />
   </a>
   <figcaption>{caption}</figcaption>
