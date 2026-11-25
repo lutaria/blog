@@ -214,21 +214,29 @@ $$
 
 <SvgDiagram src={attentionKvCacheLayout} caption="KV cache layouts" height={353} lang="en" />
 
-* **GQA 按组共享 K 和 V。** 把 $H_q$ 个 query head 分成 $H_{kv}$ 组。同组读取同一套 K 和 V，各自计算注意力权重。若 K 和 V 的 head 维度都是 $d_h$，每层每 token 的缓存就从 $2H_qd_h$ 降到 $2H_{kv}d_h$ 个元素<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
-
-  * Ainslie 等人从已有的 T5-XXL checkpoint 出发，将注意力改为八组 GQA。继续预训练并针对下游任务微调后，平均成绩接近 MHA<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
-  * DeepSeek-V2 报告从头训练了约 70 亿参数的模型，并调整层数，让各组的参数量接近。在大规模多任务语言理解（Massive Multitask Language Understanding，MMLU）5-shot 评测中，八组 GQA 得到 41.2 分，MHA 得到 45.2 分<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a></sup>。
-* **MLA 共享每个 token 的潜在表示。** 先把第 $j$ 个 token 的隐藏状态 $h_j$ 压成 $c_j$。第 $i$ 个 head 用自己的投影得到内容分支的 K 和 V<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
+* **GQA 按组共享 K 和 V。** 把 $H_q$ 个 query head 分成 $H_{kv}$ 组，同组读取同一套 K 和 V。每层每 token 的缓存从 $2H_qd_h$ 降到 $2H_{kv}d_h$ 个元素<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
+* **MLA 共享每个 token 的潜在表示。** 先把第 $j$ 个 token 的隐藏状态 $h_j$ 压成 $c_j$，第 $i$ 个 head 用自己的投影得到内容分支的 K 和 V<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a>, <a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
   $$
   c_j=W^{DKV}h_j,
   \qquad k_{j,i}^{C}=W_i^{UK}c_j,
   \qquad v_{j,i}^{C}=W_i^{UV}c_j.
   $$
 
-  推理时只缓存 $c_j$ 和一份各 head 共享的 RoPE key $k_j^R$，所以每层每 token 的缓存是 $d_c+d_R$ 个元素。
+  推理时只缓存 $c_j$ 和一份各 head 共享的 RoPE key $k_j^R$，每层每 token 的缓存是 $d_c+d_R$ 个元素。DeepSeek-V3 的两部分分别为 512 维和 64 维，合计 576 个元素<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>，DeepSeek-R1 沿用同一套配置<sup class="citation"><a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
 
-  * DeepSeek-V3 的两部分分别为 512 维和 64 维，合计 576 个元素<sup class="citation"><a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。DeepSeek-R1 在 DeepSeek-V3-Base 上做后训练，沿用同一套 MLA 配置<sup class="citation"><a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
-  * 按主模型的 61 层和 BF16 精度计算，DeepSeek-V3 和 DeepSeek-R1 的 KV 缓存均约为每 token 70.3 KB。DeepSeek 团队按同一精度比较了两款采用 GQA 的模型，Qwen2.5-72B 和 Llama 3.1 405B 分别需要 327.7 KB 和 516.1 KB<sup class="citation"><a href="#ref-31" aria-label="参考文献 31">[31]</a></sup>。
+<div class="table-scroll" role="region" aria-label="MHA、GQA 与 MLA 的缓存与精度对照" tabIndex={0}>
+
+| 比较维度 | MHA | GQA（8 组） | MLA |
+| --- | --- | --- | --- |
+| 缓存组织 | 各 head 独立缓存 K、V | 组内共享 K、V | 缓存潜向量与各 head 共享的 RoPE key |
+| KV cache（每层每 token，元素数） | $2H_qd_h$ | $2H_{kv}d_h$ | $d_c+d_R$ |
+| 精度（MMLU 5-shot，Acc.，较各自 MHA） | 各自对照基准 | −4.0 个百分点（41.2，基线 45.2）<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a></sup> | +1.5 个百分点（59.0，基线 57.5）<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a></sup> |
+
+</div>
+
+**表注：** GQA 与 MLA 分别来自 dense 7B 与 large MoE 两组实验，各自与自己的 MHA 基线比较，不能横向比较分数。
+
+* **读表结论：** GQA 的缓存随 KV 组数下降，MMLU 却比基线低 4.0 个百分点；MLA 的缓存只随潜维度与 RoPE 维度增长，MMLU 略升 1.5 个百分点。
 
 
 
@@ -545,7 +553,7 @@ $$
 - <span id="ref-23">[23]</span> Gemma Team (2024). [Gemma 2: Improving Open Language Models at a Practical Size](https://arxiv.org/html/2408.00118 "滑窗推理对照见 Table 10")
 - <span id="ref-24">[24]</span> DeepSeek-AI (2025). [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp "DSA 的机制与 V3.1-Terminus 对照")
 - <span id="ref-25">[25]</span> Ainslie et al. (2023). [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://aclanthology.org/2023.emnlp-main.298/ "EMNLP 2023. 正文所引位置 §3.2, Table 1")
-- <span id="ref-26">[26]</span> DeepSeek-AI (2024). [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/html/2405.04434 "MHA/GQA/MQA 对照见 Appendix D.1, Table 8")
+- <span id="ref-26">[26]</span> DeepSeek-AI (2024). [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/html/2405.04434 "MHA/GQA/MQA 对照见 Appendix D.1, Table 8；MLA 与 MHA 对照见 Appendix D.2, Table 9")
 - <span id="ref-27">[27]</span> Dao & Gu (2024). [Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality](https://arxiv.org/html/2405.21060v1 "ICML 2024. 标量递推与 Mamba-2 见 §5、§7")
 - <span id="ref-28">[28]</span> DeepSeek-AI (2025). [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/html/2512.02556 "DSA 机制和计算量见 §2.1")
 - <span id="ref-29">[29]</span> DeepSeek-AI (2024). [DeepSeek-V3 Technical Report](https://arxiv.org/html/2412.19437 "MLA 机制见 §2.1.1，缓存维度和模型层数见 §4.2")
