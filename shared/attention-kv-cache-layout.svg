@@ -1,62 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="644" height="237" viewBox="0 0 644 237" role="img" aria-labelledby="title desc">
-  <title id="title">同一个历史 token 的三种 KV 缓存布局</title>
-  <desc id="desc">以四个 query head 为例。MHA 缓存四套独立 KV。GQA 的两个组各缓存一套 KV，同组两个 query head 共用。MLA 只缓存一份 latent 与一份共享 RoPE key，各 head 使用自己的投影读取内容。框宽不表示真实缓存大小。</desc>
-  <rect width="644" height="237" rx="14" fill="#fff"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
-    <text x="24" y="32" font-size="17" font-weight="650">同一个历史 token · 4 个 query head</text>
-    <path d="M24 46H620 M218 64v151 M425 64v151" fill="none" stroke="#dce4ed" stroke-width="1"/>
-    <g transform="translate(24 0)">
-      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">MHA</text>
-      <g text-anchor="middle" font-size="14" fill="#465970">
-        <text x="21" y="109">Q1</text>
-        <text x="63" y="109">Q2</text>
-        <text x="105" y="109">Q3</text>
-        <text x="147" y="109">Q4</text>
-      </g>
-      <path d="M21 118v28 M63 118v28 M105 118v28 M147 118v28" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#225a96">
-        <rect x="8.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
-        <text x="21" y="167">KV</text>
-        <rect x="50.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
-        <text x="63" y="167">KV</text>
-        <rect x="92.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
-        <text x="105" y="167">KV</text>
-        <rect x="134.5" y="146" width="25" height="33" rx="6" fill="#e2effc"/>
-        <text x="147" y="167">KV</text>
-      </g>
-      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">每个 head 独享 KV</text>
-    </g>
-    <g transform="translate(231 0)">
-      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">GQA</text>
-      <g text-anchor="middle" font-size="14" fill="#465970">
-        <text x="21" y="109">Q1</text>
-        <text x="63" y="109">Q2</text>
-        <text x="105" y="109">Q3</text>
-        <text x="147" y="109">Q4</text>
-      </g>
-      <path d="M21 118v12h42v-12 M42 130v16 M105 118v12h42v-12 M126 130v16" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#225a96">
-        <rect x="13.5" y="146" width="57" height="33" rx="6" fill="#e2effc"/>
-        <text x="42" y="167">KV</text>
-        <rect x="97.5" y="146" width="57" height="33" rx="6" fill="#e2effc"/>
-        <text x="126" y="167">KV</text>
-      </g>
-      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">每组共享一对 KV</text>
-    </g>
-    <g transform="translate(438 0)">
-      <text x="84" y="77" text-anchor="middle" font-size="19" font-weight="700">MLA</text>
-      <g text-anchor="middle" font-size="14" fill="#465970">
-        <text x="21" y="109">Q1</text>
-        <text x="63" y="109">Q2</text>
-        <text x="105" y="109">Q3</text>
-        <text x="147" y="109">Q4</text>
-      </g>
-      <path d="M21 118v12h126v-12 M63 118v12 M105 118v12 M84 130v16" fill="none" stroke="#7f91a5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <g text-anchor="middle" font-size="13.5" font-weight="650" fill="#824319">
-        <rect x="12" y="146" width="144" height="33" rx="6" fill="#fbead9"/>
-        <text x="84" y="167">latent + RoPE key</text>
-      </g>
-      <text x="84" y="208" text-anchor="middle" font-size="14" fill="#465970">各 head 共享压缩缓存</text>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="390" viewBox="0 0 700 390" role="img" aria-labelledby="title desc">
+<title id="title">KV cache layouts</title>
+<desc id="desc">One historical token, four query heads, three layouts. MHA caches one K and V pair per head. GQA divides the four heads into two groups and caches one pair per group, shared by the two heads in it. MLA caches one latent vector plus one RoPE key shared by all heads; each head projects its own K and V from the latent. Box width is not cache size. Per layer and token the cache is 2·H_q·d_h for MHA, 2·H_kv·d_h for GQA and d_c + d_R for MLA.</desc>
+<defs>
+</defs>
+<rect width="700" height="390" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">KV CACHE</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">KV cache layouts</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">One historical token, four query heads. Every layout keeps per-token reads; what is stored per head changes.</text>
+
+<rect x="20" y="120" width="208" height="206" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+<rect x="240" y="120" width="208" height="206" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+<rect x="460" y="120" width="208" height="206" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+
+<text x="34" y="142" font-size="15" fill="#22262b" font-weight="600">MHA</text>
+<text x="254" y="142" font-size="15" fill="#22262b" font-weight="600">GQA</text>
+<text x="474" y="142" font-size="15" fill="#22262b" font-weight="600">MLA</text>
+<text x="34" y="161" font-size="12" fill="#5b6167">4 heads · 4 KV</text>
+<text x="254" y="161" font-size="12" fill="#5b6167">4 heads · 2 groups</text>
+<text x="474" y="161" font-size="12" fill="#5b6167">4 heads · 1 latent</text>
+
+<g fill="#f6f1e6" stroke="none">
+<rect x="35" y="180" width="40" height="30"/><rect x="81" y="180" width="40" height="30"/><rect x="127" y="180" width="40" height="30"/><rect x="173" y="180" width="40" height="30"/>
+<rect x="255" y="180" width="40" height="30"/><rect x="301" y="180" width="40" height="30"/><rect x="347" y="180" width="40" height="30"/><rect x="393" y="180" width="40" height="30"/>
+<rect x="475" y="180" width="40" height="30"/><rect x="521" y="180" width="40" height="30"/><rect x="567" y="180" width="40" height="30"/><rect x="613" y="180" width="40" height="30"/>
+</g>
+<g font-size="12" fill="#5b6167" text-anchor="middle">
+<text x="55" y="195">Q1</text><text x="101" y="195">Q2</text><text x="147" y="195">Q3</text><text x="193" y="195">Q4</text>
+<text x="275" y="195">Q1</text><text x="321" y="195">Q2</text><text x="367" y="195">Q3</text><text x="413" y="195">Q4</text>
+<text x="495" y="195">Q1</text><text x="541" y="195">Q2</text><text x="587" y="195">Q3</text><text x="633" y="195">Q4</text>
+</g>
+
+<g fill="none" stroke="#5b6167" stroke-width="1.2">
+<path d="M55 210V250M101 210V250M147 210V250M193 210V250"/>
+<path d="M275 210V232H321V210M298 232V250"/>
+<path d="M367 210V232H413V210M390 232V250"/>
+<path d="M495 210V232H541V210M567 210V232H613V210M495 232H633M564 232V250"/>
+</g>
+
+<g stroke="#2f5d78" stroke-width="1" fill="#dfe9f1">
+<rect x="35" y="250" width="40" height="36"/><rect x="81" y="250" width="40" height="36"/><rect x="127" y="250" width="40" height="36"/><rect x="173" y="250" width="40" height="36"/>
+<rect x="255" y="250" width="86" height="36"/><rect x="349" y="250" width="86" height="36"/>
+</g>
+<rect x="475" y="250" width="178" height="36" fill="#dfe9f1" stroke="#2f5d78" stroke-width="1"/>
+<g font-size="12" fill="#2f5d78" text-anchor="middle" font-weight="600">
+<text x="55" y="268">KV</text><text x="101" y="268">KV</text><text x="147" y="268">KV</text><text x="193" y="268">KV</text>
+<text x="298" y="268">KV</text><text x="392" y="268">KV</text>
+</g>
+
+<text x="34" y="308" font-size="12" fill="#5b6167">one pair per head</text>
+<text x="254" y="308" font-size="12" fill="#5b6167">one pair per group</text>
+<text x="474" y="308" font-size="12" fill="#5b6167">all heads read one cache</text>
+<text x="564" y="268" font-size="12" fill="#2f5d78" font-weight="600" text-anchor="middle">latent c + shared RoPE key</text>
+
+<text x="20" y="352" font-size="12.5" fill="#5b6167">Per layer and token: MHA caches 2·H_q·d_h, GQA 2·H_kv·d_h, MLA d_c + d_R; box widths are not cache sizes.</text>
+<text x="20" y="370" font-size="12.5" fill="#5b6167">GQA keeps one K and V pair per group; MLA keeps one compressed latent and derives per-head K and V from it.</text>
+</g>
 </svg>

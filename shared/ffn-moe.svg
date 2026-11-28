@@ -1,53 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="704" height="286" viewBox="0 0 704 286" role="img" aria-labelledby="title desc">
-  <title id="title">混合专家（MoE）</title>
-  <desc id="desc">输入 x 同时送给路由器和共享专家。路由器从三个候选中选出专家 1 和 3。两者处理 x，输出加权求和，再与共享专家的输出相加，得到 y。</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1l6 3-6 3" fill="none" stroke="#7f91a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-    <marker id="routed-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1l6 3-6 3" fill="none" stroke="#4d7bad" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-    <marker id="shared-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1l6 3-6 3" fill="none" stroke="#a66b3e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-  </defs>
-  <rect width="704" height="286" rx="14" fill="#fff"/>
-  <g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M98 150h24V47h27" stroke="#7f91a5" marker-end="url(#arrow)"/>
-    <path d="M211 67v76" stroke="#7f91a5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
-    <path d="M122 150h89" stroke="#4d7bad"/>
-    <path d="M211 150v-46h56" stroke="#4d7bad" marker-end="url(#routed-arrow)"/>
-    <path d="M211 150v46h56" stroke="#4d7bad" marker-end="url(#routed-arrow)"/>
-    <path d="M375 104h25v36h24" stroke="#4d7bad" marker-end="url(#routed-arrow)"/>
-    <path d="M375 196h25v-36h24" stroke="#4d7bad" marker-end="url(#routed-arrow)"/>
-    <path d="M522 150h35" stroke="#4d7bad" marker-end="url(#routed-arrow)"/>
-    <path d="M122 150v98h145" stroke="#a66b3e" marker-end="url(#shared-arrow)"/>
-    <path d="M375 248h201v-79" stroke="#a66b3e" marker-end="url(#shared-arrow)"/>
-    <path d="M591 150h25" stroke="#7f91a5" marker-end="url(#arrow)"/>
-  </g>
-  <circle cx="122" cy="150" r="2.5" fill="#7f91a5"/>
-  <circle cx="211" cy="150" r="2.5" fill="#4d7bad"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#192a40">
-    <rect x="26" y="128" width="72" height="44" rx="7" fill="#f1f5f9"/>
-    <text x="62" y="150">输入 x</text>
-    <rect x="153" y="29" width="116" height="36" rx="7" fill="#f1f5f9"/>
-    <text x="211" y="47">路由器 · top-2</text>
-    <g fill="#225a96">
-      <rect x="271" y="85" width="104" height="38" rx="7" fill="#e2effc"/>
-      <text x="323" y="104">专家 1</text>
-      <rect x="271" y="177" width="104" height="38" rx="7" fill="#e2effc"/>
-      <text x="323" y="196">专家 3</text>
-      <rect x="428" y="131" width="94" height="38" rx="7" fill="#e2effc"/>
-      <text x="475" y="150">加权求和</text>
-    </g>
-    <rect x="271" y="132" width="104" height="36" rx="7" fill="#f6f8fb" stroke="#dce4ed" stroke-dasharray="4 3"/>
-    <text x="323" y="150" font-size="14" fill="#5f7084">专家 2 · 未选</text>
-    <rect x="271" y="230" width="104" height="36" rx="7" fill="#fbead9"/>
-    <text x="323" y="248" fill="#824319">共享专家</text>
-    <circle cx="576" cy="150" r="15" fill="#f1f5f9"/>
-    <path d="M570 150h12m-6-6v12" stroke="#465970" stroke-width="1.6" stroke-linecap="round"/>
-    <rect x="620" y="128" width="58" height="44" rx="7" fill="#f1f5f9"/>
-    <text x="649" y="150">输出 y</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="532" viewBox="0 0 700 532" role="img" aria-labelledby="title desc">
+<title id="title">Mixture-of-experts routing</title>
+<desc id="desc">The input x feeds the router, every expert candidate and the shared expert. The router scores the three candidates and keeps the top two. Experts 1 and 3 run on x with weights g_1(x) and g_2(x); expert 2 is not selected and does not run. The weighted sum of the selected expert outputs is added to the shared expert output S(x), which always runs, to give y.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#22262b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+<marker id="ar-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.3" stroke-linecap="round"/></marker>
+</defs>
+<rect width="700" height="560" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">MIXTURE OF EXPERTS</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">Mixture-of-experts routing</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">x feeds the router, every candidate expert, and the shared expert. Here E = 3 candidates and k = 2 are selected.</text>
+<text x="20" y="103" font-size="12.5" fill="#5b6167">The router scores candidates per token; the shared expert always runs.</text>
+<g transform="translate(0,-28)">
+
+<rect x="20" y="180" width="90" height="44" fill="#f6f1e6"/>
+<text x="65" y="196" font-size="13" fill="#22262b" text-anchor="middle" font-weight="600">input x</text>
+<text x="65" y="214" font-size="12" fill="#5b6167" text-anchor="middle">[d_model]</text>
+
+<g fill="none" stroke="#5b6167" stroke-width="1.2">
+<path d="M110 202H150" marker-end="url(#ar-m)"/>
+<path d="M110 202V482"/>
+<path d="M110 262H150" marker-end="url(#ar-m)"/>
+<path d="M110 322H150" marker-end="url(#ar-m)"/>
+<path d="M110 382H150" marker-end="url(#ar-m)"/>
+<path d="M110 482H150" marker-end="url(#ar-w)"/>
+</g>
+
+<rect x="150" y="180" width="170" height="44" fill="#ffffff" stroke="#b9bec4" stroke-width="1"/>
+<text x="235" y="196" font-size="13" fill="#22262b" text-anchor="middle" font-weight="600">router · top-2 of 3</text>
+<text x="235" y="214" font-size="12" fill="#5b6167" text-anchor="middle">scores g_1(x) … g_E(x)</text>
+
+<rect x="150" y="240" width="170" height="44" fill="#dfe9f1" stroke="#2f5d78" stroke-width="1"/>
+<text x="235" y="256" font-size="13" fill="#2f5d78" text-anchor="middle" font-weight="600">expert 1 · runs</text>
+<text x="235" y="274" font-size="12" fill="#2f5d78" text-anchor="middle">weight g_1(x) = 0.6</text>
+
+<rect x="150" y="300" width="170" height="44" fill="#fbfbfa" stroke="#b9bec4" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="235" y="316" font-size="13" fill="#8a9096" text-anchor="middle">expert 2 · idle</text>
+<text x="235" y="334" font-size="12" fill="#8a9096" text-anchor="middle">weight g_2(x) = 0</text>
+
+<rect x="150" y="360" width="170" height="44" fill="#dfe9f1" stroke="#2f5d78" stroke-width="1"/>
+<text x="235" y="376" font-size="13" fill="#2f5d78" text-anchor="middle" font-weight="600">expert 3 · runs</text>
+<text x="235" y="394" font-size="12" fill="#2f5d78" text-anchor="middle">weight g_3(x) = 0.4</text>
+
+<rect x="150" y="460" width="170" height="44" fill="#f6f1e6"/>
+<text x="235" y="476" font-size="13" fill="#22262b" text-anchor="middle" font-weight="600">shared expert S(x)</text>
+<text x="235" y="494" font-size="12" fill="#5b6167" text-anchor="middle">always on · reads x</text>
+
+<g fill="none" stroke="#2f5d78" stroke-width="1.2">
+<path d="M320 262H350V322H380" marker-end="url(#ar-b)"/>
+<path d="M320 382H350V322"/>
+</g>
+<g fill="none" stroke="#5b6167" stroke-width="1.2" stroke-dasharray="4 3">
+<path d="M320 202H465V298" marker-end="url(#ar-m)"/>
+</g>
+<text x="470" y="204" font-size="12" fill="#5b6167">g_i(x)</text>
+
+<rect x="380" y="298" width="170" height="48" fill="#ffffff" stroke="#b9bec4" stroke-width="1"/>
+<text x="465" y="314" font-size="13" fill="#22262b" text-anchor="middle" font-weight="600">Σ_i g_i(x) E_i(x)</text>
+<text x="465" y="332" font-size="12" fill="#5b6167" text-anchor="middle">weighted sum of selected</text>
+
+<circle cx="600" cy="322" r="16" fill="#f6f1e6"/>
+<text x="600" y="322" font-size="16" fill="#22262b" text-anchor="middle">+</text>
+<g fill="none" stroke="#22262b" stroke-width="1.2">
+<path d="M550 322H584" marker-end="url(#ar)"/>
+<path d="M616 322H630" marker-end="url(#ar)"/>
+<path d="M320 482H600V338" marker-end="url(#ar-w)"/>
+</g>
+<rect x="630" y="300" width="50" height="44" fill="#ffffff" stroke="#b9bec4" stroke-width="1"/>
+<text x="655" y="322" font-size="14" fill="#22262b" text-anchor="middle" font-weight="600">y</text>
+
+<text x="20" y="520" font-size="12.5" fill="#5b6167">Only the k selected experts compute; the shared expert always does. E sets capacity, k sets compute.</text>
+<text x="20" y="538" font-size="12.5" fill="#5b6167">A token never visits the idle expert, but its weights still occupy memory.</text>
+</g>
+</g>
 </svg>

@@ -1,65 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="644" height="233" viewBox="0 0 644 233" role="img" aria-labelledby="title desc">
-  <title id="title">位置 7 的 query 能读取哪些 token</title>
-  <desc id="desc">全量注意力读位置 1 到 7。宽度为 3 的滑窗只读位置 5、6、7。示例中的动态稀疏注意力选中位置 1、4、7。位置 8 对三者都是未来位置。</desc>
-  <rect width="644" height="233" rx="14" fill="#fff"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif" fill="#192a40">
-    <text x="26" y="33" font-size="18" font-weight="650">同一个 query · 位置 7</text>
-    <path d="M26 65H618 M523 70v125" fill="none" stroke="#dce4ed" stroke-width="1"/>
-    <g text-anchor="middle" font-size="15" fill="#465970">
-      <text x="218" y="58">1</text>
-      <text x="265" y="58">2</text>
-      <text x="312" y="58">3</text>
-      <text x="359" y="58">4</text>
-      <text x="406" y="58">5</text>
-      <text x="453" y="58">6</text>
-      <text x="500" y="58" fill="#225a96" font-weight="700">7</text>
-      <text x="547" y="58">8</text>
-    </g>
-    <text x="26" y="94" font-size="16" font-weight="600">全量注意力</text>
-    <rect x="201" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="218" cy="89" r="4" fill="#29639d"/>
-    <rect x="248" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="265" cy="89" r="4" fill="#29639d"/>
-    <rect x="295" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="312" cy="89" r="4" fill="#29639d"/>
-    <rect x="342" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="359" cy="89" r="4" fill="#29639d"/>
-    <rect x="389" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="406" cy="89" r="4" fill="#29639d"/>
-    <rect x="436" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="453" cy="89" r="4" fill="#29639d"/>
-    <rect x="483" y="75" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="500" cy="89" r="4" fill="#29639d"/>
-    <rect x="530" y="75" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <path d="M543 93l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
-    <text x="26" y="139" font-size="16" font-weight="600">滑窗（w = 3）</text>
-    <rect x="201" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="248" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="295" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="342" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="389" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="406" cy="134" r="4" fill="#29639d"/>
-    <rect x="436" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="453" cy="134" r="4" fill="#29639d"/>
-    <rect x="483" y="120" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="500" cy="134" r="4" fill="#29639d"/>
-    <rect x="530" y="120" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <path d="M543 138l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
-    <text x="26" y="184" font-size="16" font-weight="600">动态稀疏（示例）</text>
-    <rect x="201" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="218" cy="179" r="4" fill="#29639d"/>
-    <rect x="248" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="295" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="342" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="359" cy="179" r="4" fill="#29639d"/>
-    <rect x="389" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="436" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <rect x="483" y="165" width="34" height="28" rx="6" fill="#e2effc"/>
-    <circle cx="500" cy="179" r="4" fill="#29639d"/>
-    <rect x="530" y="165" width="34" height="28" rx="6" fill="#f1f4f7"/>
-    <path d="M543 183l8-8" fill="none" stroke="#8291a1" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="218" cy="212" r="4" fill="#29639d"/>
-    <text x="229" y="217" font-size="14" fill="#465970">参与 softmax</text>
-    <text x="547" y="217" text-anchor="middle" font-size="14" fill="#465970">未来位置</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="370" viewBox="0 0 700 370" role="img" aria-labelledby="title desc">
+<title id="title">Sparse attention patterns</title>
+<desc id="desc">One query at position 7, eight candidate positions 1 to 8 in columns. Full attention reads positions 1 to 7. Sliding window attention with width w = 3 reads only positions 5, 6 and 7. The dynamic sparse example selects positions 1, 4 and 7. Position 8 is a future position for all three rules. A filled blue cell means the query reads that position; an empty cell is not read; a hatched cell is future.</desc>
+<defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.42"/></pattern>
+</defs>
+<rect width="700" height="370" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">SPARSE ATTENTION</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">Sparse attention patterns</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">The same query at position 7 under three visibility rules; each row selects the positions that enter its softmax.</text>
+
+<text x="20" y="128" font-size="12" fill="#5b6167" letter-spacing="0.6">POSITION</text>
+<rect x="472" y="142" width="52" height="140" fill="#f6f1e6"/>
+<g font-size="12" fill="#5b6167" text-anchor="middle">
+<text x="198" y="128">1</text><text x="248" y="128">2</text><text x="298" y="128">3</text><text x="348" y="128">4</text>
+<text x="398" y="128">5</text><text x="448" y="128">6</text><text x="548" y="128">8</text>
+<text x="498" y="128" font-size="13" fill="#2f5d78" font-weight="600">7</text>
+</g>
+
+<text x="20" y="160" font-size="13" fill="#22262b" font-weight="600">full attention</text>
+<text x="20" y="178" font-size="12" fill="#5b6167">reads 1–7</text>
+<g stroke="#2f5d78" stroke-width="1" fill="#dfe9f1">
+<rect x="476" y="150" width="44" height="28"/><rect x="426" y="150" width="44" height="28"/><rect x="376" y="150" width="44" height="28"/>
+<rect x="326" y="150" width="44" height="28"/><rect x="276" y="150" width="44" height="28"/><rect x="226" y="150" width="44" height="28"/>
+<rect x="176" y="150" width="44" height="28"/>
+</g>
+<rect x="526" y="150" width="44" height="28" fill="url(#hatch)" stroke="#c3c8ce" stroke-width="1"/>
+
+<text x="20" y="208" font-size="13" fill="#22262b" font-weight="600">sliding window</text>
+<text x="20" y="226" font-size="12" fill="#5b6167">w = 3, reads 5–7</text>
+<g fill="#ffffff" stroke="#c3c8ce" stroke-width="1">
+<rect x="176" y="198" width="44" height="28"/><rect x="226" y="198" width="44" height="28"/><rect x="276" y="198" width="44" height="28"/>
+<rect x="326" y="198" width="44" height="28"/>
+</g>
+<g stroke="#2f5d78" stroke-width="1" fill="#dfe9f1">
+<rect x="376" y="198" width="44" height="28"/><rect x="426" y="198" width="44" height="28"/><rect x="476" y="198" width="44" height="28"/>
+</g>
+<rect x="526" y="198" width="44" height="28" fill="url(#hatch)" stroke="#c3c8ce" stroke-width="1"/>
+
+<text x="20" y="256" font-size="13" fill="#22262b" font-weight="600">dynamic sparse</text>
+<text x="20" y="274" font-size="12" fill="#5b6167">1, 4, 7 (example)</text>
+<g fill="#ffffff" stroke="#c3c8ce" stroke-width="1">
+<rect x="226" y="246" width="44" height="28"/><rect x="276" y="246" width="44" height="28"/>
+<rect x="376" y="246" width="44" height="28"/><rect x="426" y="246" width="44" height="28"/>
+</g>
+<g stroke="#2f5d78" stroke-width="1" fill="#dfe9f1">
+<rect x="176" y="246" width="44" height="28"/><rect x="326" y="246" width="44" height="28"/><rect x="476" y="246" width="44" height="28"/>
+</g>
+<rect x="526" y="246" width="44" height="28" fill="url(#hatch)" stroke="#c3c8ce" stroke-width="1"/>
+
+<line x1="20" y1="292" x2="680" y2="292" stroke="#c3c8ce" stroke-width="1"/>
+<rect x="20" y="306" width="16" height="12" fill="#dfe9f1" stroke="#2f5d78" stroke-width="1"/>
+<text x="44" y="312" font-size="12" fill="#5b6167">read by this rule</text>
+<rect x="190" y="306" width="16" height="12" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="214" y="312" font-size="12" fill="#5b6167">not read</text>
+<rect x="316" y="306" width="16" height="12" fill="url(#hatch)" stroke="#c3c8ce" stroke-width="1"/>
+<text x="340" y="312" font-size="12" fill="#5b6167">future position</text>
+<text x="20" y="338" font-size="12" fill="#5b6167">Sliding window saves cache as well as compute; a dynamic rule still scans the full history to score it.</text>
+<text x="20" y="356" font-size="12" fill="#5b6167">Selection happens per query, so two queries in the same head can read different positions.</text>
+</g>
 </svg>

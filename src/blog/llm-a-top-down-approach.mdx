@@ -103,7 +103,7 @@ $$
 
 Rotary Position Embedding（RoPE）把相对位置写进 query 和 key 的点积。固定两个向量后，把它们的位置同时平移，点积应保持不变<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a>, <a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>。
 
-<SvgDiagram src={ropeRelativePosition} caption="RoPE position shift" height={364} lang="en" />
+<SvgDiagram src={ropeRelativePosition} caption="RoPE position shift" height={658} lang="en" />
 
 * **用旋转编码位置。** 以图中的一对二维坐标为例，位置 $p$ 对应旋转 $p\theta$。两边的位置同时加 $2$，两个向量就一起多转 $2\theta$。它们的长度和夹角都保持不变。
 * **每对坐标用不同频率。** 一个 head 的坐标两两配对。每对坐标用自己的旋转频率，让 attention 可以区分不同尺度的位置差。
@@ -182,7 +182,7 @@ $$
 
 下图比较了几种更新矩阵状态 $H_t$ 的方法。在线性注意力一行，$k_t$ 表示特征映射后的 key。
 
-<SvgDiagram src={linearAttentionStateUpdate} caption="Linear attention state updates" height={415} lang="en" />
+<SvgDiagram src={linearAttentionStateUpdate} caption="Linear attention state updates" height={562} lang="en" />
 
 * **Mamba-2 用遗忘门衰减旧状态。** Mamba-2 的核心是选择性状态空间模型（Selective State Space Model）。当前输入决定每个 head 的遗忘系数。先按这个系数衰减旧状态，再加上当前的 key–value 外积。门控线性注意力（Gated Linear Attention）可以对不同 key 通道分别衰减<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a>, <a href="#ref-20" aria-label="参考文献 20">[20]</a>, <a href="#ref-27" aria-label="参考文献 27">[27]</a></sup>。
 * **Gated DeltaNet 沿当前 key 修正记忆。** 它结合了 Mamba-2 的遗忘门与 DeltaNet 的更新规则。先衰减旧状态，再用当前 key 读出一个预测 value。写回的是目标 value 与预测值的差，写入门控制修正幅度<sup class="citation"><a href="#ref-18" aria-label="参考文献 18">[18]</a>, <a href="#ref-19" aria-label="参考文献 19">[19]</a></sup>。
@@ -199,7 +199,7 @@ $$
 
 稀疏注意力（Sparse Attention）为每个 query 选一组可见位置，只在这些位置上做 softmax。滑动窗口注意力（Sliding Window Attention）按距离选位置。动态稀疏注意力可以按内容选位置。
 
-<SvgDiagram src={attentionSparsePatterns} caption="Sparse attention patterns" height={347} lang="en" />
+<SvgDiagram src={attentionSparsePatterns} caption="Sparse attention patterns" height={507} lang="en" />
 
 * **滑窗只缓存最近 $w$ 个位置。** 该层的注意力计算量从 $O(T^2)$ 降到 $O(Tw)$<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a></sup>。
 
@@ -212,7 +212,7 @@ $$
 
 以多头注意力（Multi-Head Attention，MHA）为基准，每个 head 都缓存自己的一套 K 和 V。分组查询注意力（Grouped-Query Attention，GQA）和 MLA 都减少了每个 token 的缓存量，同时保留逐 token 读取的能力<sup class="citation"><a href="#ref-13" aria-label="参考文献 13">[13]</a>, <a href="#ref-25" aria-label="参考文献 25">[25]</a>, <a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
 
-<SvgDiagram src={attentionKvCacheLayout} caption="KV cache layouts" height={353} lang="en" />
+<SvgDiagram src={attentionKvCacheLayout} caption="KV cache layouts" height={535} lang="en" />
 
 * **GQA 按组共享 K 和 V。** 把 $H_q$ 个 query head 分成 $H_{kv}$ 组，同组读取同一套 K 和 V。每层每 token 的缓存从 $2H_qd_h$ 降到 $2H_{kv}d_h$ 个元素<sup class="citation"><a href="#ref-25" aria-label="参考文献 25">[25]</a></sup>。
 * **MLA 共享每个 token 的潜在表示。** 先把第 $j$ 个 token 的隐藏状态 $h_j$ 压成 $c_j$，第 $i$ 个 head 用自己的投影得到内容分支的 K 和 V<sup class="citation"><a href="#ref-26" aria-label="参考文献 26">[26]</a>, <a href="#ref-29" aria-label="参考文献 29">[29]</a></sup>。
@@ -248,7 +248,7 @@ $$
 
 混合专家（Mixture of Experts，MoE）把一套 FFN 换成多套专家 FFN。路由器根据当前 token 的 hidden state $x$ 选出得分最高的 $k$ 个专家，记为 $I(x)$<sup class="citation"><a href="#ref-32" aria-label="参考文献 32">[32]</a></sup>。
 
-<SvgDiagram src={ffnMoe} caption="Mixture-of-experts routing" height={390} lang="en" />
+<SvgDiagram src={ffnMoe} caption="Mixture-of-experts routing" height={730} lang="en" />
 
 记 $E_i$ 为第 $i$ 个路由专家，$g_i(x)$ 为它的混合权重，$S(x)$ 为共享专家的输出之和。
 $$
@@ -264,7 +264,7 @@ $$
 
 LatentMoE 让路由专家在更低维的空间里计算。路由器和共享专家仍读取原始的 $x$。路由分支先把宽度从 $d=d_{\mathrm{model}}$ 压到 $\ell$。合并专家输出后，再投影回 $d$ 维<sup class="citation"><a href="#ref-35" aria-label="参考文献 35">[35]</a></sup>。
 
-<SvgDiagram src={ffnLatentMoe} caption="LatentMoE routing" height={390} lang="en" />
+<SvgDiagram src={ffnLatentMoe} caption="LatentMoE routing" height={812} lang="en" />
 
 记 $W_{\downarrow}$ 和 $W_{\uparrow}$ 为路由分支共用的降维和升维投影。
 $$
@@ -327,7 +327,7 @@ $$
 
 可验证奖励强化学习（Reinforcement Learning with Verifiable Rewards，RLVR）让模型自己生成回答，再由验证器给奖励。数学题可以核对答案，编程题可以运行测试。只核对结果时，得到同一正确答案的不同解法都能得分<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a>, <a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
 
-<SvgDiagram src={trainingRlFeedback} caption="RLVR and RLHF feedback" height={423} lang="en" />
+<SvgDiagram src={trainingRlFeedback} caption="RLVR and RLHF feedback" height={672} lang="en" />
 
 Tülu 3 的奖励消融中，只用验证器的版本在 GSM8K 上优于额外叠加通用奖励模型分数的版本<sup class="citation"><a href="#ref-48" aria-label="参考文献 48">[48]</a></sup>。
 
@@ -366,7 +366,7 @@ $$
 
 知识蒸馏（Knowledge Distillation）用教师模型的输出训练学生模型。区分蒸馏方法时，可以看训练用的前缀来自固定数据还是由当前学生生成，以及学生学的是教师的示范回答还是教师给出的下一 token 概率分布<sup class="citation"><a href="#ref-55" aria-label="参考文献 55">[55]</a>, <a href="#ref-56" aria-label="参考文献 56">[56]</a></sup>。
 
-<SvgDiagram src={trainingDistillation} caption="Offline and on-policy distillation" height={340} lang="en" />
+<SvgDiagram src={trainingDistillation} caption="Offline and on-policy distillation" height={542} lang="en" />
 
 **离线蒸馏。** 只拿得到教师的回答文本时，可以把它当作示范做 SFT。DeepSeek-R1 的蒸馏模型采用了这种做法。拿得到教师的下一 token 概率分布时，学生还可以学习教师对不同续写的相对偏好<sup class="citation"><a href="#ref-55" aria-label="参考文献 55">[55]</a>, <a href="#ref-30" aria-label="参考文献 30">[30]</a></sup>。
 
@@ -428,7 +428,7 @@ $$
 
 对矩阵乘法占主要开销的 dense Transformer，训练算力约为 $C\approx 6ND$ FLOPs。固定 $C$ 时，模型越大，能训练的 token 就越少。把 $D\approx C/(6N)$ 代入损失式，一项随 $N$ 下降，另一项随 $N$ 上升。最低点给出这笔预算下损失最小的配置<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
 
-<SvgDiagram src={scalingIsoflop} caption="IsoFLOP curves" height={434} lang="en" />
+<SvgDiagram src={scalingIsoflop} caption="IsoFLOP curves" height={727} lang="en" />
 
 $$
 N_{\mathrm{opt}}\propto C^{\beta/(\alpha+\beta)},\qquad

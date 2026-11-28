@@ -1,44 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="704" height="318" viewBox="0 0 704 318" role="img" aria-labelledby="title desc">
-  <title id="title">固定训练算力下，模型大小与验证损失的关系</title>
-  <desc id="desc">两条由 Chinchilla 损失式生成的 U 形曲线。较小预算的最低点位于 1 倍参数量，4 倍算力预算的最低点位于 2 倍参数量，且验证损失更低。</desc>
-  <rect width="704" height="318" rx="14" fill="#fff"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#192a40">
-    <text x="30" y="33" font-size="14" font-weight="600">验证损失（nats/token）</text>
-    <path d="M300 28h21" stroke="#aa591e" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="328" y="33" font-size="14">基准算力</text>
-    <path d="M411 28h21" stroke="#286aa5" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
-    <text x="439" y="33" font-size="14">4 倍算力</text>
-    <circle cx="533" cy="28" r="4.5" fill="#192a40"/>
-    <text x="544" y="33" font-size="14">最低点</text>
-    <path d="M76 246.4H670" stroke="#e1e8ef" stroke-width="1"/>
-    <text x="64" y="250.9" text-anchor="end" fill="#52677e" font-size="13">2.3</text>
-    <path d="M76 200.2H670" stroke="#e1e8ef" stroke-width="1"/>
-    <text x="64" y="204.7" text-anchor="end" fill="#52677e" font-size="13">2.5</text>
-    <path d="M76 154.0H670" stroke="#e1e8ef" stroke-width="1"/>
-    <text x="64" y="158.5" text-anchor="end" fill="#52677e" font-size="13">2.7</text>
-    <path d="M76 107.8H670" stroke="#e1e8ef" stroke-width="1"/>
-    <text x="64" y="112.3" text-anchor="end" fill="#52677e" font-size="13">2.9</text>
-    <path d="M76 61.6H670" stroke="#e1e8ef" stroke-width="1"/>
-    <text x="64" y="66.1" text-anchor="end" fill="#52677e" font-size="13">3.1</text>
-    <path d="M76 57V258H670" fill="none" stroke="#7f91a5" stroke-width="1.2"/>
-    <path d="M108.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="108.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">0.25×</text>
-    <path d="M216.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="216.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">0.5×</text>
-    <path d="M324.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="324.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">1×</text>
-    <path d="M432.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="432.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">2×</text>
-    <path d="M540.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="540.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">4×</text>
-    <path d="M648.4 258v5" stroke="#7f91a5" stroke-width="1.2"/>
-    <text x="648.4" y="281" text-anchor="middle" fill="#52677e" font-size="13">8×</text>
-    <text x="373.0" y="304" text-anchor="middle" font-size="14" font-weight="600">模型参数量（对数刻度）</text>
-    <path d="M324.4 177.1V258" stroke="#7f91a5" stroke-width="1.2" stroke-dasharray="3 4"/>
-    <path d="M76.00 125.47 L79.71 127.04 L83.43 128.58 L87.14 130.10 L90.85 131.60 L94.56 133.06 L98.27 134.51 L101.99 135.92 L105.70 137.32 L109.41 138.68 L113.12 140.02 L116.84 141.34 L120.55 142.63 L124.26 143.90 L127.97 145.14 L131.69 146.36 L135.40 147.55 L139.11 148.72 L142.82 149.86 L146.54 150.98 L150.25 152.07 L153.96 153.14 L157.68 154.19 L161.39 155.21 L165.10 156.21 L168.81 157.18 L172.53 158.13 L176.24 159.06 L179.95 159.96 L183.66 160.84 L187.38 161.69 L191.09 162.53 L194.80 163.33 L198.51 164.12 L202.22 164.88 L205.94 165.62 L209.65 166.33 L213.36 167.02 L217.07 167.69 L220.79 168.34 L224.50 168.96 L228.21 169.56 L231.93 170.13 L235.64 170.69 L239.35 171.22 L243.06 171.72 L246.78 172.21 L250.49 172.67 L254.20 173.11 L257.91 173.52 L261.62 173.92 L265.34 174.29 L269.05 174.63 L272.76 174.96 L276.48 175.26 L280.19 175.54 L283.90 175.80 L287.61 176.03 L291.32 176.24 L295.04 176.43 L298.75 176.60 L302.46 176.75 L306.18 176.87 L309.89 176.97 L313.60 177.04 L317.31 177.10 L321.02 177.13 L324.74 177.14 L328.45 177.12 L332.16 177.09 L335.88 177.03 L339.59 176.95 L343.30 176.85 L347.01 176.72 L350.73 176.57 L354.44 176.40 L358.15 176.21 L361.86 175.99 L365.57 175.75 L369.29 175.49 L373.00 175.21 L376.71 174.90 L380.43 174.57 L384.14 174.22 L387.85 173.85 L391.56 173.45 L395.27 173.03 L398.99 172.59 L402.70 172.12 L406.41 171.63 L410.12 171.12 L413.84 170.59 L417.55 170.03 L421.26 169.45 L424.98 168.85 L428.69 168.22 L432.40 167.57 L436.11 166.90 L439.82 166.20 L443.54 165.49 L447.25 164.74 L450.96 163.98 L454.68 163.19 L458.39 162.38 L462.10 161.54 L465.81 160.68 L469.52 159.80 L473.24 158.89 L476.95 157.96 L480.66 157.01 L484.38 156.03 L488.09 155.03 L491.80 154.00 L495.51 152.95 L499.23 151.87 L502.94 150.78 L506.65 149.65 L510.36 148.50 L514.08 147.33 L517.79 146.14 L521.50 144.91 L525.21 143.67 L528.92 142.40 L532.64 141.10 L536.35 139.78 L540.06 138.44 L543.77 137.06 L547.49 135.67 L551.20 134.25 L554.91 132.80 L558.62 131.33 L562.34 129.83 L566.05 128.30 L569.76 126.75 L573.48 125.18 L577.19 123.58 L580.90 121.95 L584.61 120.29 L588.33 118.61 L592.04 116.90 L595.75 115.17 L599.46 113.41 L603.17 111.62 L606.89 109.80 L610.60 107.96 L614.31 106.09 L618.02 104.19 L621.74 102.27 L625.45 100.32 L629.16 98.34 L632.88 96.33 L636.59 94.29 L640.30 92.23 L644.01 90.13 L647.73 88.01 L651.44 85.86 L655.15 83.68 L658.86 81.48 L662.58 79.24 L666.29 76.97 L670.00 74.68" fill="none" stroke="#aa591e" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="324.4" cy="177.1" r="5" fill="#aa591e" stroke="#fff" stroke-width="1.5"/>
-    <path d="M432.4 246.8V258" stroke="#7f91a5" stroke-width="1.2" stroke-dasharray="3 4"/>
-    <path d="M76.00 161.05 L79.71 162.92 L83.43 164.77 L87.14 166.59 L90.85 168.39 L94.56 170.16 L98.27 171.92 L101.99 173.65 L105.70 175.35 L109.41 177.04 L113.12 178.70 L116.84 180.34 L120.55 181.96 L124.26 183.56 L127.97 185.13 L131.69 186.68 L135.40 188.21 L139.11 189.72 L142.82 191.21 L146.54 192.67 L150.25 194.11 L153.96 195.54 L157.68 196.94 L161.39 198.32 L165.10 199.68 L168.81 201.01 L172.53 202.33 L176.24 203.63 L179.95 204.90 L183.66 206.16 L187.38 207.39 L191.09 208.61 L194.80 209.80 L198.51 210.98 L202.22 212.13 L205.94 213.26 L209.65 214.38 L213.36 215.47 L217.07 216.55 L220.79 217.60 L224.50 218.63 L228.21 219.65 L231.93 220.64 L235.64 221.62 L239.35 222.58 L243.06 223.51 L246.78 224.43 L250.49 225.33 L254.20 226.21 L257.91 227.07 L261.62 227.91 L265.34 228.73 L269.05 229.54 L272.76 230.32 L276.48 231.09 L280.19 231.83 L283.90 232.56 L287.61 233.27 L291.32 233.96 L295.04 234.64 L298.75 235.29 L302.46 235.93 L306.18 236.54 L309.89 237.14 L313.60 237.72 L317.31 238.29 L321.02 238.83 L324.74 239.36 L328.45 239.86 L332.16 240.35 L335.88 240.83 L339.59 241.28 L343.30 241.71 L347.01 242.13 L350.73 242.53 L354.44 242.91 L358.15 243.28 L361.86 243.62 L365.57 243.95 L369.29 244.26 L373.00 244.55 L376.71 244.83 L380.43 245.08 L384.14 245.32 L387.85 245.54 L391.56 245.75 L395.27 245.93 L398.99 246.10 L402.70 246.25 L406.41 246.38 L410.12 246.50 L413.84 246.59 L417.55 246.67 L421.26 246.73 L424.98 246.78 L428.69 246.81 L432.40 246.81 L436.11 246.81 L439.82 246.78 L443.54 246.73 L447.25 246.67 L450.96 246.59 L454.68 246.50 L458.39 246.38 L462.10 246.25 L465.81 246.10 L469.52 245.93 L473.24 245.75 L476.95 245.54 L480.66 245.32 L484.38 245.08 L488.09 244.83 L491.80 244.55 L495.51 244.26 L499.23 243.95 L502.94 243.62 L506.65 243.28 L510.36 242.91 L514.08 242.53 L517.79 242.13 L521.50 241.71 L525.21 241.28 L528.92 240.83 L532.64 240.35 L536.35 239.86 L540.06 239.36 L543.77 238.83 L547.49 238.29 L551.20 237.72 L554.91 237.14 L558.62 236.54 L562.34 235.93 L566.05 235.29 L569.76 234.64 L573.48 233.96 L577.19 233.27 L580.90 232.56 L584.61 231.83 L588.33 231.09 L592.04 230.32 L595.75 229.54 L599.46 228.73 L603.17 227.91 L606.89 227.07 L610.60 226.21 L614.31 225.33 L618.02 224.43 L621.74 223.51 L625.45 222.58 L629.16 221.62 L632.88 220.64 L636.59 219.65 L640.30 218.63 L644.01 217.60 L647.73 216.55 L651.44 215.47 L655.15 214.38 L658.86 213.26 L662.58 212.13 L666.29 210.98 L670.00 209.80" fill="none" stroke="#286aa5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"/>
-    <circle cx="432.4" cy="246.8" r="5" fill="#286aa5" stroke="#fff" stroke-width="1.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="530" viewBox="0 0 700 530" role="img" aria-labelledby="title desc">
+<title id="title">IsoFLOP curves</title>
+<desc id="desc">Two U-shaped curves of validation loss against model size at fixed training compute, carried over unchanged from the original figure. The solid curve is the baseline compute budget with its minimum at 1x relative model size and a loss of about 2.6; the dashed curve is a 4x budget, whose minimum sits at about 2x model size and lowers the loss to about 2.3. Only the axes and the drawing style changed; the sampled loss values and the position of both minima are the same as before.</desc>
+<defs>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+</defs>
+<rect width="700" height="530" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">COMPUTE-OPTIMAL SCALING</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">IsoFLOP curves</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">At fixed compute, loss falls then rises with model size; the bottom is the compute-optimal split of N and D.</text>
+<text x="20" y="103" font-size="12.5" fill="#5b6167">More compute shifts the whole curve down and to the right.</text>
+
+<line x1="20" y1="126" x2="46" y2="126" stroke="#a8452b" stroke-width="2"/>
+<text x="54" y="126" font-size="12" fill="#5b6167">baseline budget</text>
+<line x1="196" y1="126" x2="222" y2="126" stroke="#2f5d78" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="230" y="126" font-size="12" fill="#5b6167">4× budget</text>
+<circle cx="352" cy="126" r="4" fill="#22262b"/>
+<text x="364" y="126" font-size="12" fill="#5b6167">minimum of each curve</text>
+
+<text x="80" y="143" font-size="12" fill="#5b6167">validation loss (nats/token)</text>
+<line x1="80" y1="420.0" x2="670" y2="420.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="420.0" font-size="12" fill="#5b6167" text-anchor="end">2.2</text>
+<line x1="80" y1="366.0" x2="670" y2="366.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="366.0" font-size="12" fill="#5b6167" text-anchor="end">2.4</text>
+<line x1="80" y1="312.0" x2="670" y2="312.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="312.0" font-size="12" fill="#5b6167" text-anchor="end">2.6</text>
+<line x1="80" y1="258.0" x2="670" y2="258.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="258.0" font-size="12" fill="#5b6167" text-anchor="end">2.8</text>
+<line x1="80" y1="204.0" x2="670" y2="204.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="204.0" font-size="12" fill="#5b6167" text-anchor="end">3.0</text>
+<line x1="80" y1="150.0" x2="670" y2="150.0" stroke="#e7e2d8" stroke-width="1"/>
+<text x="70" y="150.0" font-size="12" fill="#5b6167" text-anchor="end">3.2</text>
+<path d="M80 150V420H670" fill="none" stroke="#7f91a5" stroke-width="1.2"/>
+<path d="M114.4 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="114.4" y="440" font-size="12" fill="#5b6167" text-anchor="middle">0.25×</text>
+<path d="M221.2 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="221.2" y="440" font-size="12" fill="#5b6167" text-anchor="middle">0.5×</text>
+<path d="M328.0 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="328.0" y="440" font-size="12" fill="#5b6167" text-anchor="middle">1×</text>
+<path d="M434.8 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="434.8" y="440" font-size="12" fill="#5b6167" text-anchor="middle">2×</text>
+<path d="M541.6 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="541.6" y="440" font-size="12" fill="#5b6167" text-anchor="middle">4×</text>
+<path d="M648.5 420v5" stroke="#7f91a5" stroke-width="1.2"/>
+<text x="648.5" y="440" font-size="12" fill="#5b6167" text-anchor="middle">8×</text>
+<text x="375" y="464" font-size="12.5" fill="#5b6167" text-anchor="middle">relative model size N (log scale)</text>
+<path d="M82.3 251.7 L86.0 253.5 L89.7 255.3 L93.4 257.1 L97.0 258.8 L100.7 260.5 L104.4 262.2 L108.0 263.9 L111.7 265.5 L115.4 267.1 L119.1 268.7 L122.7 270.2 L126.4 271.7 L130.1 273.2 L133.7 274.6 L137.4 276.1 L141.1 277.5 L144.8 278.8 L148.4 280.2 L152.1 281.5 L155.8 282.7 L159.4 284.0 L163.1 285.2 L166.8 286.4 L170.5 287.6 L174.1 288.7 L177.8 289.8 L181.5 290.9 L185.2 292.0 L188.8 293.0 L192.5 294.0 L196.2 295.0 L199.8 295.9 L203.5 296.8 L207.2 297.7 L210.9 298.6 L214.5 299.4 L218.2 300.2 L221.9 301.0 L225.5 301.8 L229.2 302.5 L232.9 303.2 L236.6 303.9 L240.2 304.5 L243.9 305.1 L247.6 305.7 L251.2 306.3 L254.9 306.8 L258.6 307.3 L262.3 307.8 L265.9 308.3 L269.6 308.7 L273.3 309.1 L276.9 309.5 L280.6 309.8 L284.3 310.2 L288.0 310.5 L291.6 310.7 L295.3 311.0 L299.0 311.2 L302.6 311.4 L306.3 311.6 L310.0 311.7 L313.7 311.8 L317.3 311.9 L321.0 312.0 L324.7 312.0 L328.4 312.0 L332.0 312.0 L335.7 312.0 L339.4 311.9 L343.0 311.8 L346.7 311.7 L350.4 311.6 L354.1 311.4 L357.7 311.2 L361.4 311.0 L365.1 310.7 L368.7 310.4 L372.4 310.1 L376.1 309.8 L379.8 309.4 L383.4 309.0 L387.1 308.6 L390.8 308.2 L394.4 307.7 L398.1 307.2 L401.8 306.7 L405.5 306.2 L409.1 305.6 L412.8 305.0 L416.5 304.4 L420.1 303.7 L423.8 303.1 L427.5 302.4 L431.2 301.6 L434.8 300.9 L438.5 300.1 L442.2 299.3 L445.8 298.4 L449.5 297.6 L453.2 296.7 L456.9 295.7 L460.5 294.8 L464.2 293.8 L467.9 292.8 L471.5 291.8 L475.2 290.7 L478.9 289.6 L482.6 288.5 L486.2 287.4 L489.9 286.2 L493.6 285.0 L497.2 283.8 L500.9 282.5 L504.6 281.2 L508.3 279.9 L511.9 278.6 L515.6 277.2 L519.3 275.8 L523.0 274.4 L526.6 272.9 L530.3 271.4 L534.0 269.9 L537.6 268.4 L541.3 266.8 L545.0 265.2 L548.7 263.6 L552.3 261.9 L556.0 260.2 L559.7 258.5 L563.3 256.7 L567.0 255.0 L570.7 253.1 L574.4 251.3 L578.0 249.4 L581.7 247.5 L585.4 245.6 L589.1 243.6 L592.7 241.6 L596.4 239.6 L600.1 237.6 L603.7 235.5 L607.4 233.3 L611.1 231.2 L614.7 229.0 L618.4 226.8 L622.1 224.5 L625.8 222.3 L629.4 219.9 L633.1 217.6 L636.8 215.2 L640.5 212.8 L644.1 210.3 L647.8 207.9 L651.5 205.4 L655.1 202.8 L658.8 200.2 L662.5 197.6 L666.2 195.0 L669.8 192.3" fill="none" stroke="#a8452b" stroke-width="2" stroke-linecap="round"/>
+<path d="M82.3 293.2 L86.0 295.4 L89.7 297.6 L93.4 299.7 L97.0 301.8 L100.7 303.9 L104.4 305.9 L108.0 308.0 L111.7 310.0 L115.4 311.9 L119.1 313.9 L122.7 315.8 L126.4 317.7 L130.1 319.6 L133.7 321.4 L137.4 323.2 L141.1 325.0 L144.8 326.8 L148.4 328.5 L152.1 330.2 L155.8 331.9 L159.4 333.6 L163.1 335.2 L166.8 336.8 L170.5 338.4 L174.1 339.9 L177.8 341.5 L181.5 343.0 L185.2 344.5 L188.8 346.0 L192.5 347.4 L196.2 348.8 L199.8 350.2 L203.5 351.6 L207.2 352.9 L210.9 354.3 L214.5 355.6 L218.2 356.8 L221.9 358.1 L225.5 359.3 L229.2 360.5 L232.9 361.7 L236.6 362.9 L240.2 364.0 L243.9 365.2 L247.6 366.2 L251.2 367.3 L254.9 368.4 L258.6 369.4 L262.3 370.4 L265.9 371.4 L269.6 372.3 L273.3 373.3 L276.9 374.2 L280.6 375.1 L284.3 376.0 L288.0 376.8 L291.6 377.7 L295.3 378.5 L299.0 379.3 L302.6 380.0 L306.3 380.8 L310.0 381.5 L313.7 382.2 L317.3 382.9 L321.0 383.5 L324.7 384.2 L328.4 384.8 L332.0 385.4 L335.7 385.9 L339.4 386.5 L343.0 387.0 L346.7 387.5 L350.4 388.0 L354.1 388.5 L357.7 388.9 L361.4 389.4 L365.1 389.8 L368.7 390.1 L372.4 390.5 L376.1 390.8 L379.8 391.2 L383.4 391.5 L387.1 391.7 L390.8 392.0 L394.4 392.2 L398.1 392.5 L401.8 392.6 L405.5 392.8 L409.1 393.0 L412.8 393.1 L416.5 393.2 L420.1 393.3 L423.8 393.4 L427.5 393.4 L431.2 393.5 L434.8 393.5 L438.5 393.5 L442.2 393.4 L445.8 393.4 L449.5 393.3 L453.2 393.2 L456.9 393.1 L460.5 393.0 L464.2 392.8 L467.9 392.6 L471.5 392.5 L475.2 392.2 L478.9 392.0 L482.6 391.7 L486.2 391.5 L489.9 391.2 L493.6 390.8 L497.2 390.5 L500.9 390.1 L504.6 389.8 L508.3 389.4 L511.9 388.9 L515.6 388.5 L519.3 388.0 L523.0 387.5 L526.6 387.0 L530.3 386.5 L534.0 385.9 L537.6 385.4 L541.3 384.8 L545.0 384.2 L548.7 383.5 L552.3 382.9 L556.0 382.2 L559.7 381.5 L563.3 380.8 L567.0 380.0 L570.7 379.3 L574.4 378.5 L578.0 377.7 L581.7 376.8 L585.4 376.0 L589.1 375.1 L592.7 374.2 L596.4 373.3 L600.1 372.3 L603.7 371.4 L607.4 370.4 L611.1 369.4 L614.7 368.4 L618.4 367.3 L622.1 366.2 L625.8 365.2 L629.4 364.0 L633.1 362.9 L636.8 361.7 L640.5 360.5 L644.1 359.3 L647.8 358.1 L651.5 356.8 L655.1 355.6 L658.8 354.3 L662.5 352.9 L666.2 351.6 L669.8 350.2" fill="none" stroke="#2f5d78" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M328.4 312.0V420" fill="none" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M431.2 393.5V420" fill="none" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="328.4" cy="312.0" r="4.5" fill="#a8452b"/>
+<circle cx="431.2" cy="393.5" r="4.5" fill="#2f5d78"/>
+<text x="20" y="494" font-size="12.5" fill="#5b6167">The 4× budget moves the optimum to about 2× the model size and lowers the minimum loss from 2.6 to 2.3.</text>
+<text x="20" y="512" font-size="12.5" fill="#5b6167">Sampled loss values are unchanged from the original figure; only the axes and drawing style were remapped.</text>
+</g>
 </svg>
