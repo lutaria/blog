@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1326" viewBox="0 0 700 1326" role="img" aria-labelledby="title desc">
+<title id="title">Quantized Compute</title>
+<desc id="desc">Four independent dataflows in the same model. They are alternatives per operator, not steps: W4A16 stores packed INT4 weights with FP16 scales, unpacks to FP16 inside the fused kernel, multiplies FP16 by FP16, accumulates in FP32 and writes FP16. INT8 W8A8 stores INT8 weights with per-output-channel scales and runtime INT8 activations with per-token scales, multiplies INT8 by INT8, accumulates in INT32 and rescales to FP16; storage bits are not compute bits. W4A8 follows the fixed OmniServe per-group path: offline it keeps packed 4-bit codes, an INT8 group scale and a signed scaled offset (the mathematical zero-point is 2; the wrapper negates it and multiplies by the group scale, so the stored signed offset is −4 for a group scale of 2), and an FP16 outer scale; at runtime the activation is quantised from FP16 to INT8 with a per-token scale, the 4-bit codes are unpacked in registers and rebuilt as integer W8, the multiply is INT8 by INT8 with INT32 accumulation, and the epilogue converts to FP32, applies the two scales and writes FP16. It is not a native INT4 by INT8 GEMM and does not materialise a full FP16 weight copy. KV4 is a separate cache and attention path, not the W4A8 GEMM: the new token K and V are appended to an INT4 cache with FP16 scale and zero-point, and on read both are dequantised to FP16 inside the kernel. K then feeds only the QK dot product (FP16 f16x2 FMA with FP32 reduction), Q comes from the current step in FP16, softmax runs in FP32 and casts the probabilities P to FP16. V bypasses QK and softmax and enters PV directly; PV takes the FP16 probabilities and the FP16 V, accumulates in FP32 and writes FP16. The arithmetic examples are illustrative only and their K=2 shape is not a legal kernel shape.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#22262b" stroke-width="1.1" stroke-linecap="square"/></marker>
+</defs>
+<rect width="700" height="1326" fill="#ffffff" />
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" dominant-baseline="central">
+<text x="14" y="20" font-size="12" fill="#707579" text-anchor="start" letter-spacing="0.9">QUANTIZED COMPUTE</text>
+<line x1="14" y1="27" x2="686" y2="27" stroke="#c3c8ce" stroke-width="1" />
+<text x="14" y="52" font-size="21" fill="#22262b" text-anchor="start" font-weight="600">Quantized Compute</text>
+<text x="14" y="73" font-size="12.5" fill="#707579" text-anchor="start">Four alternative paths, not four steps of one pipeline.</text>
+<text x="14" y="90" font-size="12" fill="#707579" text-anchor="start">Each row reads storage → convert → multiply input → accumulate → scale → output.</text>
+<text x="73.0" y="114" font-size="12" fill="#707579" text-anchor="middle">storage</text>
+<text x="179.0" y="114" font-size="12" fill="#707579" text-anchor="middle">read / convert</text>
+<text x="285.0" y="114" font-size="12" fill="#707579" text-anchor="middle">multiply input</text>
+<text x="391.0" y="114" font-size="12" fill="#707579" text-anchor="middle">accumulate</text>
+<text x="497.0" y="114" font-size="12" fill="#707579" text-anchor="middle">scale / cast</text>
+<text x="603.0" y="114" font-size="12" fill="#707579" text-anchor="middle">output</text>
+<text x="24" y="140" font-size="13" fill="#a8452b" text-anchor="start" font-weight="600">1 · W4A16 · weight-only, FP16 compute</text>
+<rect x="24" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="24" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="73.0" y="168.0" font-size="12" fill="#22262b" text-anchor="middle">W: packed INT4</text>
+<text x="73.0" y="185.0" font-size="12" fill="#22262b" text-anchor="middle">+ FP16 scales</text>
+<text x="73.0" y="202.0" font-size="12" fill="#22262b" text-anchor="middle">A: FP16</text>
+<rect x="130" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="130" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="179.0" y="168.0" font-size="12" fill="#22262b" text-anchor="middle">unpack</text>
+<text x="179.0" y="185.0" font-size="12" fill="#22262b" text-anchor="middle">INT4 → FP16</text>
+<text x="179.0" y="202.0" font-size="12" fill="#22262b" text-anchor="middle">inside kernel</text>
+<rect x="236" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="236" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="285.0" y="176.5" font-size="12" fill="#22262b" text-anchor="middle">FP16</text>
+<text x="285.0" y="193.5" font-size="12" fill="#22262b" text-anchor="middle">× FP16</text>
+<rect x="342" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="342" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="391.0" y="176.5" font-size="12" fill="#22262b" text-anchor="middle">FP32</text>
+<text x="391.0" y="193.5" font-size="12" fill="#22262b" text-anchor="middle">accumulator</text>
+<rect x="448" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="448" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="497.0" y="176.5" font-size="12" fill="#22262b" text-anchor="middle">cast</text>
+<text x="497.0" y="193.5" font-size="12" fill="#22262b" text-anchor="middle">to FP16</text>
+<rect x="554" y="150" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="554" y="150" width="3" height="70" rx="0" fill="#a8452b" />
+<text x="603.0" y="185.0" font-size="12" fill="#22262b" text-anchor="middle">FP16 y</text>
+<line x1="123" y1="185" x2="129" y2="185" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="229" y1="185" x2="235" y2="185" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="335" y1="185" x2="341" y2="185" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="441" y1="185" x2="447" y2="185" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="547" y1="185" x2="553" y2="185" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<text x="24" y="238" font-size="12" fill="#707579" text-anchor="start">Storage is 4-bit, the multiply is FP16; no full FP16 copy of W is materialised in memory.</text>
+<text x="24" y="262" font-size="13" fill="#2f5d78" text-anchor="start" font-weight="600">2 · INT8 W8A8 · symmetric, per-token / per-channel</text>
+<rect x="24" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="24" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="73.0" y="290.0" font-size="12" fill="#22262b" text-anchor="middle">W: INT8</text>
+<text x="73.0" y="307.0" font-size="12" fill="#22262b" text-anchor="middle">+ s_w</text>
+<text x="73.0" y="324.0" font-size="12" fill="#22262b" text-anchor="middle">A: INT8 + s_x</text>
+<rect x="130" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="130" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="179.0" y="290.0" font-size="12" fill="#22262b" text-anchor="middle">read codes</text>
+<text x="179.0" y="307.0" font-size="12" fill="#22262b" text-anchor="middle">and scales</text>
+<text x="179.0" y="324.0" font-size="12" fill="#22262b" text-anchor="middle">no float dequant</text>
+<rect x="236" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="236" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="285.0" y="298.5" font-size="12" fill="#22262b" text-anchor="middle">INT8</text>
+<text x="285.0" y="315.5" font-size="12" fill="#22262b" text-anchor="middle">× INT8</text>
+<rect x="342" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="342" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="391.0" y="298.5" font-size="12" fill="#22262b" text-anchor="middle">INT32</text>
+<text x="391.0" y="315.5" font-size="12" fill="#22262b" text-anchor="middle">accumulator</text>
+<rect x="448" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="448" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="497.0" y="298.5" font-size="12" fill="#22262b" text-anchor="middle">× s_w s_x</text>
+<text x="497.0" y="315.5" font-size="12" fill="#22262b" text-anchor="middle">→ FP16</text>
+<rect x="554" y="272" width="98" height="70" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="554" y="272" width="3" height="70" rx="0" fill="#2f5d78" />
+<text x="603.0" y="290.0" font-size="12" fill="#22262b" text-anchor="middle">FP16 y</text>
+<text x="603.0" y="307.0" font-size="12" fill="#22262b" text-anchor="middle">(requant only</text>
+<text x="603.0" y="324.0" font-size="12" fill="#22262b" text-anchor="middle">if needed)</text>
+<line x1="123" y1="307" x2="129" y2="307" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="229" y1="307" x2="235" y2="307" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="335" y1="307" x2="341" y2="307" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="441" y1="307" x2="447" y2="307" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="547" y1="307" x2="553" y2="307" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<text x="24" y="360" font-size="12" fill="#707579" text-anchor="start">The INT32 sum is an intermediate value, not the answer; scaling happens in the epilogue.</text>
+<text x="24" y="386" font-size="13" fill="#4a6b3f" text-anchor="start" font-weight="600">3 · W4A8 · OmniServe per-group, FP16 out</text>
+<rect x="24" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="24" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="73.0" y="424.0" font-size="12" fill="#22262b" text-anchor="middle">W: packed W4</text>
+<text x="73.0" y="441.0" font-size="12" fill="#22262b" text-anchor="middle">+ INT8 group s</text>
+<text x="73.0" y="458.0" font-size="12" fill="#22262b" text-anchor="middle">+ INT8 zero pt</text>
+<text x="73.0" y="475.0" font-size="12" fill="#22262b" text-anchor="middle">outer FP16 s_W</text>
+<text x="73.0" y="492.0" font-size="12" fill="#22262b" text-anchor="middle">A: FP16 input</text>
+<rect x="130" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="130" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="179.0" y="432.5" font-size="12" fill="#22262b" text-anchor="middle">unpack W4</text>
+<text x="179.0" y="449.5" font-size="12" fill="#22262b" text-anchor="middle">→ W8 in regs</text>
+<text x="179.0" y="466.5" font-size="12" fill="#22262b" text-anchor="middle">integer rebuild</text>
+<text x="179.0" y="483.5" font-size="12" fill="#22262b" text-anchor="middle">A → INT8 + s_A</text>
+<rect x="236" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="236" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="285.0" y="441.0" font-size="12" fill="#22262b" text-anchor="middle">INT8 A</text>
+<text x="285.0" y="458.0" font-size="12" fill="#22262b" text-anchor="middle">× INT8 W8</text>
+<text x="285.0" y="475.0" font-size="12" fill="#22262b" text-anchor="middle">rebuilt ints</text>
+<rect x="342" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="342" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="391.0" y="449.5" font-size="12" fill="#22262b" text-anchor="middle">INT32</text>
+<text x="391.0" y="466.5" font-size="12" fill="#22262b" text-anchor="middle">accumulate</text>
+<rect x="448" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="448" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="497.0" y="441.0" font-size="12" fill="#22262b" text-anchor="middle">INT32 → FP32</text>
+<text x="497.0" y="458.0" font-size="12" fill="#22262b" text-anchor="middle">× s_W · s_A</text>
+<text x="497.0" y="475.0" font-size="12" fill="#22262b" text-anchor="middle">FP32 epilogue</text>
+<rect x="554" y="396" width="98" height="124" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<rect x="554" y="396" width="3" height="124" rx="0" fill="#4a6b3f" />
+<text x="603.0" y="449.5" font-size="12" fill="#22262b" text-anchor="middle">FP16 y</text>
+<text x="603.0" y="466.5" font-size="12" fill="#22262b" text-anchor="middle">to next op</text>
+<line x1="123" y1="458" x2="129" y2="458" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="229" y1="458" x2="235" y2="458" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="335" y1="458" x2="341" y2="458" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="441" y1="458" x2="447" y2="458" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="547" y1="458" x2="553" y2="458" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<text x="24" y="538" font-size="12" fill="#707579" text-anchor="start">A GEMM path of its own: W4 is rebuilt to INT8 in registers, A is quantized at runtime.</text>
+<text x="24" y="556" font-size="12" fill="#707579" text-anchor="start">Not a native INT4×INT8 GEMM. The epilogue scales in FP32 and writes FP16; the INT32 sum is not the answer.</text>
+<text x="24" y="582" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">4 · KV4 · float attention</text>
+<text x="676" y="582" font-size="12" fill="#707579" text-anchor="end">cache stored INT4 · compute FP16 / FP32</text>
+<rect x="24" y="614" width="106" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="24" y="614" width="3" height="40" rx="0" fill="#2f5d78"/>
+<text x="81" y="627" font-size="12" fill="#22262b" text-anchor="middle">Q · this step</text>
+<text x="81" y="643" font-size="12" fill="#5b6167" text-anchor="middle">FP16</text>
+<line x1="130" y1="634" x2="322" y2="634" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<text x="230" y="624" font-size="12" fill="#707579" text-anchor="middle">Q</text>
+<rect x="24" y="680" width="106" height="56" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="24" y="680" width="3" height="56" rx="0" fill="#2f5d78"/>
+<text x="81" y="696" font-size="12" fill="#22262b" text-anchor="middle">K/V cache</text>
+<text x="81" y="712" font-size="12" fill="#5b6167" text-anchor="middle">INT4 codes</text>
+<text x="81" y="726" font-size="12" fill="#5b6167" text-anchor="middle">+ FP16 s, zp</text>
+<rect x="150" y="680" width="106" height="56" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="150" y="680" width="3" height="56" rx="0" fill="#2f5d78"/>
+<text x="207" y="696" font-size="12" fill="#22262b" text-anchor="middle">dequant</text>
+<text x="207" y="712" font-size="12" fill="#5b6167" text-anchor="middle">K,V block</text>
+<text x="207" y="726" font-size="12" fill="#5b6167" text-anchor="middle">INT4 → FP16</text>
+<line x1="130" y1="708" x2="146" y2="708" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<line x1="256" y1="708" x2="300" y2="708" stroke="#22262b" stroke-width="1.1"/>
+<line x1="300" y1="708" x2="300" y2="674" stroke="#22262b" stroke-width="1.1"/>
+<line x1="300" y1="674" x2="385" y2="674" stroke="#22262b" stroke-width="1.1"/>
+<line x1="385" y1="674" x2="385" y2="656" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<text x="307" y="667" font-size="12" fill="#2f5d78" text-anchor="start">K</text>
+<line x1="300" y1="708" x2="300" y2="754" stroke="#22262b" stroke-width="1.1"/>
+<line x1="300" y1="754" x2="326" y2="754" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<text x="307" y="747" font-size="12" fill="#2f5d78" text-anchor="start">V</text>
+<rect x="330" y="614" width="110" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="330" y="614" width="3" height="40" rx="0" fill="#5b6167"/>
+<text x="388" y="627" font-size="12" fill="#22262b" text-anchor="middle">QK dot</text>
+<text x="388" y="643" font-size="12" fill="#5b6167" text-anchor="middle">FP16 FMA → FP32</text>
+<line x1="440" y1="634" x2="462" y2="634" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="466" y="614" width="110" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="466" y="614" width="3" height="40" rx="0" fill="#5b6167"/>
+<text x="524" y="627" font-size="12" fill="#22262b" text-anchor="middle">softmax</text>
+<text x="524" y="643" font-size="12" fill="#5b6167" text-anchor="middle">FP32 → P FP16</text>
+<line x1="521" y1="654" x2="521" y2="700" stroke="#22262b" stroke-width="1.1"/>
+<line x1="521" y1="700" x2="385" y2="700" stroke="#22262b" stroke-width="1.1"/>
+<line x1="385" y1="700" x2="385" y2="730" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<text x="514" y="693" font-size="12" fill="#a8452b" text-anchor="end">P</text>
+<rect x="330" y="734" width="110" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="330" y="734" width="3" height="40" rx="0" fill="#5b6167"/>
+<text x="388" y="747" font-size="12" fill="#22262b" text-anchor="middle">PV</text>
+<text x="388" y="763" font-size="12" fill="#5b6167" text-anchor="middle">FP16 in · FP32 acc</text>
+<line x1="440" y1="754" x2="462" y2="754" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="466" y="734" width="110" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="466" y="734" width="3" height="40" rx="0" fill="#5b6167"/>
+<text x="521" y="747" font-size="12" fill="#22262b" text-anchor="middle">output</text>
+<text x="521" y="763" font-size="12" fill="#5b6167" text-anchor="middle">FP16</text>
+<rect x="24" y="784" width="106" height="40" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1"/>
+<rect x="24" y="784" width="3" height="40" rx="0" fill="#a8452b"/>
+<text x="81" y="797" font-size="12" fill="#22262b" text-anchor="middle">new token K/V</text>
+<text x="81" y="813" font-size="12" fill="#5b6167" text-anchor="middle">FP16 → INT4</text>
+<line x1="81" y1="784" x2="81" y2="738" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)"/>
+<text x="90" y="766" font-size="12" fill="#a8452b" text-anchor="start">append</text>
+<text x="24" y="856" font-size="12" fill="#707579" text-anchor="start">V never passes through QK or softmax: K feeds QK, while V and P are the two inputs of PV.</text>
+<text x="24" y="874" font-size="12" fill="#707579" text-anchor="start">The new token appends its K/V to the cache; stored blocks are dequantised on read, inside the kernel.</text>
+<text x="24" y="892" font-size="12" fill="#707579" text-anchor="start">KV4 is a cache-and-attention path, not the W4A8 GEMM: one system can run both without sharing dtypes.</text>
+<text x="24" y="926" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Precision inside this fixed KV4 path</text>
+<rect x="24" y="938" width="652" height="26" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="34" y="951" font-size="12" fill="#707579" text-anchor="start" font-weight="600">segment</text>
+<text x="226" y="951" font-size="12" fill="#707579" text-anchor="start" font-weight="600">precision</text>
+<text x="34" y="976" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">QK dot product</text>
+<text x="226" y="976" font-size="12.5" fill="#22262b" text-anchor="start">FP16 f16x2 FMA locally, then FP32 thread reduction</text>
+<line x1="24" y1="988" x2="676" y2="988" stroke="#e7e2d8" stroke-width="1" />
+<rect x="24" y="988" width="652" height="24" rx="0" fill="#f7f8f9" />
+<text x="34" y="1000" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">softmax</text>
+<text x="226" y="1000" font-size="12.5" fill="#22262b" text-anchor="start">FP32 scores, max/exp/sum; probabilities cast to FP16</text>
+<line x1="24" y1="1012" x2="676" y2="1012" stroke="#e7e2d8" stroke-width="1" />
+<text x="34" y="1024" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">PV</text>
+<text x="226" y="1024" font-size="12.5" fill="#22262b" text-anchor="start">FP16 inputs, FP32 accumulation</text>
+<line x1="24" y1="1036" x2="676" y2="1036" stroke="#e7e2d8" stroke-width="1" />
+<rect x="24" y="1036" width="652" height="24" rx="0" fill="#f7f8f9" />
+<text x="34" y="1048" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">final output</text>
+<text x="226" y="1048" font-size="12.5" fill="#22262b" text-anchor="start">FP16 (non-quantised output branch)</text>
+<line x1="24" y1="1060" x2="676" y2="1060" stroke="#e7e2d8" stroke-width="1" />
+<line x1="14" y1="1090" x2="686" y2="1090" stroke="#e7e2d8" stroke-width="1" />
+<text x="24" y="1110" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Illustrative arithmetic · W4A8 path (K = 2, not a kernel shape)</text>
+<text x="24" y="1138" font-size="12.5" fill="#22262b" text-anchor="start">encode one weight:  s = 0.1,   0.73 → q = round(0.73 / 0.1) = 7 → ŵ = 0.7</text>
+<text x="24" y="1164" font-size="13" fill="#22262b" text-anchor="start">W4 codes [0, 5], group scale 2, math zero-point z = 2  →  W8 = 2·([0,5] − 2) = [−4, 6]</text>
+<text x="24" y="1190" font-size="13" fill="#22262b" text-anchor="start">wrapper negates then scales the zero: stored signed offset = −4 (not +4); kernel adds 2·code + (−4) = [−4, 6]</text>
+<text x="24" y="1216" font-size="13" fill="#22262b" text-anchor="start">outer s_W = 0.25 → W ≈ [−1, 1.5];   A = [1, 2], s_A = 0.5 → A8 = [2, 4]</text>
+<text x="24" y="1242" font-size="13" fill="#22262b" text-anchor="start">C = 2(−4) + 4(6) = 16  (INT32; s32·s8·s8·s32)</text>
+<text x="24" y="1262" font-size="13" fill="#2f5d78" text-anchor="start" font-weight="600">epilogue: FP32 · s_W · s_A = 16 × 0.25 × 0.5 = 2   →   write FP16</text>
+<text x="24" y="1286" font-size="12" fill="#707579" text-anchor="start">•  Storage bits, multiply bits, accumulator bits and output bits are four different fields.</text>
+<text x="24" y="1308" font-size="12" fill="#707579" text-anchor="start">•  W4A8 rebuilds W to INT8, not to FP16; FP8 is a float path with no integer zero-point or INT32 accumulator.</text>
+</g>
+</svg>

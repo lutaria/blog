@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="760" viewBox="0 0 700 760" role="img" aria-labelledby="title desc">
+<title id="title">Context Parallelism</title>
+<desc id="desc">Ring Attention is one CP implementation with n_C=4 ranks: each rank keeps local Q and local KV and receives one rotating KV block per step. After n_C-1 hops every Q block has seen every KV block; outputs stay local. The lower panel shows the causal sliding-window special case with contiguous shards and a window no longer than one shard: a query placed near the start of r1 looks back into the tail of r0, so only that one boundary is crossed; that is not general CP. CP splits sequence activations, not weights or optimizer states.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#22262b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+<marker id="ar-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.3" stroke-linecap="round"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.42"/></pattern>
+<pattern id="hatch-warm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2f5d78" stroke-width="1.2" opacity="0.42"/></pattern>
+</defs>
+<rect width="700" height="760" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">CONTEXT PARALLELISM</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">Context Parallelism</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">Ring Attention · step 1 shown · K/V moves r → r + 1 (mod n_C) each step</text>
+<text x="20" y="103" font-size="12.5" fill="#5b6167">blue arrows: one KV hop per step; after n_C − 1 hops each Q block has seen all KV blocks.</text>
+<text x="20" y="128" font-size="16" fill="#22262b" font-weight="600">A · Ring Attention</text>
+<rect x="20" y="152" width="150" height="108" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="32" y="172" font-size="14" fill="#22262b" font-weight="600">r0</text>
+<rect x="32" y="186" width="126" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="95" y="200" font-size="12.5" fill="#22262b" text-anchor="middle">Q local</text>
+<rect x="32" y="220" width="58" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="61" y="234" font-size="12" fill="#22262b" text-anchor="middle">KV local</text>
+<rect x="98" y="220" width="60" height="28" rx="0" fill="url(#hatch-blue)" stroke="#2f5d78" stroke-width="0.8"/>
+<text x="128" y="234" font-size="12" fill="#2f5d78" text-anchor="middle">from r3</text>
+<line x1="170" y1="206" x2="186" y2="206" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#ar-b)"/>
+<rect x="190" y="152" width="150" height="108" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="202" y="172" font-size="14" fill="#22262b" font-weight="600">r1</text>
+<rect x="202" y="186" width="126" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="265" y="200" font-size="12.5" fill="#22262b" text-anchor="middle">Q local</text>
+<rect x="202" y="220" width="58" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="231" y="234" font-size="12" fill="#22262b" text-anchor="middle">KV local</text>
+<rect x="268" y="220" width="60" height="28" rx="0" fill="url(#hatch-blue)" stroke="#2f5d78" stroke-width="0.8"/>
+<text x="298" y="234" font-size="12" fill="#2f5d78" text-anchor="middle">from r0</text>
+<line x1="340" y1="206" x2="356" y2="206" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#ar-b)"/>
+<rect x="360" y="152" width="150" height="108" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="372" y="172" font-size="14" fill="#22262b" font-weight="600">r2</text>
+<rect x="372" y="186" width="126" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="435" y="200" font-size="12.5" fill="#22262b" text-anchor="middle">Q local</text>
+<rect x="372" y="220" width="58" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="401" y="234" font-size="12" fill="#22262b" text-anchor="middle">KV local</text>
+<rect x="438" y="220" width="60" height="28" rx="0" fill="url(#hatch-blue)" stroke="#2f5d78" stroke-width="0.8"/>
+<text x="468" y="234" font-size="12" fill="#2f5d78" text-anchor="middle">from r1</text>
+<line x1="510" y1="206" x2="526" y2="206" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#ar-b)"/>
+<rect x="530" y="152" width="150" height="108" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="542" y="172" font-size="14" fill="#22262b" font-weight="600">r3</text>
+<rect x="542" y="186" width="126" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="605" y="200" font-size="12.5" fill="#22262b" text-anchor="middle">Q local</text>
+<rect x="542" y="220" width="58" height="28" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="571" y="234" font-size="12" fill="#22262b" text-anchor="middle">KV local</text>
+<rect x="608" y="220" width="60" height="28" rx="0" fill="url(#hatch-blue)" stroke="#2f5d78" stroke-width="0.8"/>
+<text x="638" y="234" font-size="12" fill="#2f5d78" text-anchor="middle">from r2</text>
+<path d="M 605 260 L 605 282 L 95 282 L 95 260" fill="none" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#ar-b)"/>
+<text x="350" y="300" font-size="12" fill="#2f5d78" text-anchor="middle">r3 → r0 closes the ring</text>
+<text x="20" y="326" font-size="12" fill="#5b6167">Each rank permanently holds its own Q and KV, plus one incoming KV block; no rank stores a full K/V copy.</text>
+<text x="20" y="343" font-size="12" fill="#5b6167">Blockwise attention covers the send; that overlap is a condition, not a measured timeline.</text>
+<line x1="20" y1="372" x2="680" y2="372" stroke="#e7e2d8" stroke-width="1"/>
+<text x="20" y="398" font-size="16" fill="#22262b" font-weight="600">B · Causal sliding window · a special case, not general CP</text>
+<text x="20" y="421" font-size="12.5" fill="#5b6167">contiguous shards of S · window w ≤ shard length · query near the start of r1</text>
+<rect x="40" y="452" width="153" height="46" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="50.0" y="470" font-size="13" fill="#22262b" text-anchor="start">r0</text>
+<rect x="195" y="452" width="153" height="46" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="205.0" y="470" font-size="13" fill="#22262b" text-anchor="start">r1</text>
+<rect x="350" y="452" width="153" height="46" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="360.0" y="470" font-size="13" fill="#22262b" text-anchor="start">r2</text>
+<rect x="505" y="452" width="153" height="46" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="515.0" y="470" font-size="13" fill="#22262b" text-anchor="start">r3</text>
+<rect x="114" y="452" width="108" height="46" fill="#a8452b" opacity="0.085"/>
+<line x1="222" y1="500" x2="222" y2="522" stroke="#a8452b" stroke-width="1.6"/>
+<text x="222" y="537" font-size="12.5" fill="#a8452b" text-anchor="middle" font-weight="600">query</text>
+<path d="M 114 434 L 114 446 L 222 446 L 222 434" fill="none" stroke="#a8452b" stroke-width="1.6"/>
+<text x="228" y="440" font-size="12" fill="#a8452b">window w (108) ≤ shard (153)</text>
+<text x="155" y="516" font-size="12" fill="#5b6167" text-anchor="middle">r0 tail</text>
+<text x="565" y="516" font-size="12" fill="#5b6167" text-anchor="middle">r2, r3 untouched</text>
+<text x="20" y="570" font-size="12" fill="#5b6167">With contiguous shards and w ≤ shard length, a query crosses at most one boundary, so only the</text>
+<text x="20" y="590" font-size="12" fill="#5b6167">previous rank&#x27;s tail is exchanged. That makes windowed attention friendly; it is not general CP.</text>
+<text x="20" y="610" font-size="12" fill="#5b6167">Ulysses-style CP instead all-to-alls sequence and head shards. CP splits sequence activations,</text>
+<text x="20" y="630" font-size="12" fill="#5b6167">not weights or optimizer states. The picture omits projections, softmax and partial sums.</text>
+</g>
+</svg>

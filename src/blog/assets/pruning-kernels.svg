@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="920" viewBox="0 0 700 920" role="img" aria-labelledby="title desc">
+<title id="title">Pruning and Kernels</title>
+<desc id="desc">The same 2→4→2 FFN. Deleting intermediate channels 2 and 3 removes columns 2–3 of W1 (2×4→2×2) and rows 2–3 of W2 (4×2→2×2); the output width stays 2. Three deployment patterns are compared by input representation, actual operator and what is saved; they are separate examples and their illustrative weights differ, not three encodings of one tensor: zeros kept in the original shape and run dense, a regular 2:4 group compressed to values [7,−2] with 0-based indices [1,3] and executed by a supported sparse kernel, and the deleted-channel model run as a smaller dense GEMM. 2:4 format compliance makes a layer eligible but does not force the backend tactic. Choosing which channels to delete is a structural decision; a Wanda single-weight mask does not select these channels. Zero ratio is not a speedup ratio.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#22262b" stroke-width="1.1" stroke-linecap="square"/></marker>
+<marker id="ar-w" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#a8452b" stroke-width="1.1" stroke-linecap="square"/></marker>
+<marker id="ar-b" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#2f5d78" stroke-width="1.1" stroke-linecap="square"/></marker>
+<pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.55"/></pattern>
+</defs>
+<rect width="700" height="920" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" dominant-baseline="central">
+<text x="14" y="20" font-size="12" fill="#707579" text-anchor="start" letter-spacing="0.9">PRUNING AND KERNELS</text>
+<line x1="14" y1="27" x2="686" y2="27" stroke="#c3c8ce" stroke-width="1" />
+<text x="14" y="52" font-size="21" fill="#22262b" text-anchor="start" font-weight="600">Pruning and Kernels</text>
+<text x="14" y="73" font-size="12.5" fill="#707579" text-anchor="start" >Same 2 → 4 → 2 FFN: delete channels 2 and 3, or leave zeros in place.</text>
+<text x="14" y="100" font-size="13" fill="#a8452b" text-anchor="start" font-weight="700">1</text>
+<text x="32" y="100" font-size="14" fill="#22262b" text-anchor="start" font-weight="600">Delete paired columns and rows</text>
+<text x="24" y="120" font-size="12" fill="#707579" text-anchor="start" >before</text>
+<text x="24" y="140" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">W1 2×4</text>
+<text x="186" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">a (4)</text>
+<text x="258" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">W2 4×2</text>
+<text x="328" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">y (2)</text>
+<rect x="24" y="152" width="32" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="40" y="169" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<rect x="56" y="152" width="32" height="34" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="72" y="169" font-size="13.5" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="88" y="152" width="32" height="34" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="104" y="169" font-size="13.5" fill="#707579" text-anchor="middle" font-weight="600">3</text>
+<rect x="120" y="152" width="32" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="136" y="169" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">−1</text>
+<rect x="24" y="186" width="32" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="40" y="203" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="56" y="186" width="32" height="34" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="72" y="203" font-size="13.5" fill="#707579" text-anchor="middle" font-weight="600">4</text>
+<rect x="88" y="186" width="32" height="34" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="104" y="203" font-size="13.5" fill="#707579" text-anchor="middle" font-weight="600">−2</text>
+<rect x="120" y="186" width="32" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="136" y="203" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">5</text>
+<text x="88" y="236" font-size="12" fill="#a8452b" text-anchor="middle" >delete columns 2, 3</text>
+<rect x="164" y="152" width="44" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="186" y="163.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<rect x="164" y="175" width="44" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="186" y="186.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="164" y="198" width="44" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="186" y="209.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">0.02</text>
+<rect x="164" y="221" width="44" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="186" y="232.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−1</text>
+<line x1="152" y1="186" x2="160" y2="186" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="212" y1="186" x2="220" y2="186" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="224" y="152" width="34" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="241" y="163.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<rect x="258" y="152" width="34" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="275" y="163.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="224" y="175" width="34" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="241" y="186.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="258" y="175" width="34" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="275" y="186.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">3</text>
+<rect x="224" y="198" width="34" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="241" y="209.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">4</text>
+<rect x="258" y="198" width="34" height="23" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="275" y="209.5" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">1</text>
+<rect x="224" y="221" width="34" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="241" y="232.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<rect x="258" y="221" width="34" height="23" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="275" y="232.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−2</text>
+<text x="258" y="254" font-size="12" fill="#a8452b" text-anchor="middle" >delete rows 2, 3</text>
+<line x1="294" y1="186" x2="302" y2="186" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="306" y="160" width="44" height="28" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="328" y="174" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">0.08</text>
+<rect x="306" y="188" width="44" height="28" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="328" y="202" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">2.02</text>
+<line x1="360" y1="186" x2="392" y2="186" stroke="#22262b" stroke-width="1.2" marker-end="url(#ar)" />
+<text x="376" y="174" font-size="12" fill="#707579" text-anchor="middle" >deploy</text>
+<text x="410" y="120" font-size="12" fill="#707579" text-anchor="start" >after</text>
+<text x="434" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">W1 2×2</text>
+<text x="500" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">a (2)</text>
+<text x="566" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">W2 2×2</text>
+<text x="632" y="140" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">y (2)</text>
+<rect x="400" y="152" width="34" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="417" y="169" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<rect x="434" y="152" width="34" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="451" y="169" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">−1</text>
+<rect x="400" y="186" width="34" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="417" y="203" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="434" y="186" width="34" height="34" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="451" y="203" font-size="13.5" fill="#22262b" text-anchor="middle" font-weight="600">5</text>
+<rect x="480" y="152" width="40" height="23" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="500" y="163.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<rect x="480" y="175" width="40" height="23" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="500" y="186.5" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−1</text>
+<rect x="532" y="152" width="34" height="34" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="549" y="169" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<rect x="566" y="152" width="34" height="34" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="583" y="169" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="532" y="186" width="34" height="34" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="549" y="203" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<rect x="566" y="186" width="34" height="34" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="583" y="203" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−2</text>
+<rect x="612" y="158" width="40" height="28" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="632" y="172" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="612" y="186" width="40" height="28" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="632" y="200" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<text x="400" y="236" font-size="12" fill="#707579" text-anchor="start" >Output width stays 2; d_model and the</text>
+<text x="400" y="254" font-size="12" fill="#707579" text-anchor="start" >residual path are untouched.</text>
+<text x="24" y="274" font-size="12" fill="#a8452b" text-anchor="start" >Which two channels to remove is a structural choice; a Wanda mask picks single weights, not these channels.</text>
+
+<text x="14" y="300" font-size="13" fill="#a8452b" text-anchor="start" font-weight="700">2</text>
+<text x="32" y="300" font-size="14" fill="#22262b" text-anchor="start" font-weight="600">Three execution paths</text>
+<text x="230" y="300" font-size="12" fill="#707579" text-anchor="start" >Three deployment patterns; illustrative weights differ</text>
+
+<rect x="24" y="316" width="652" height="122" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<text x="38" y="336" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Path 1 · zeros kept, original shape</text>
+<rect x="38" y="350" width="26" height="22" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="51" y="361" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<rect x="64" y="350" width="26" height="22" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="77" y="361" font-size="12" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="90" y="350" width="26" height="22" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="103" y="361" font-size="12" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="116" y="350" width="26" height="22" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="129" y="361" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">−1</text>
+<rect x="38" y="372" width="26" height="22" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="51" y="383" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">0</text>
+<rect x="64" y="372" width="26" height="22" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="77" y="383" font-size="12" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="90" y="372" width="26" height="22" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="103" y="383" font-size="12" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="116" y="372" width="26" height="22" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="129" y="383" font-size="12" fill="#22262b" text-anchor="middle" font-weight="600">5</text>
+<text x="90" y="412" font-size="12" fill="#707579" text-anchor="middle" >zeros stored</text>
+<text x="170" y="356" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Input</tspan> · full W1 2×4 and W2 4×2, with zeros</text>
+<text x="170" y="380" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Operator</tspan> · ordinary dense GEMM at the original shape</text>
+<text x="170" y="408" font-size="12.5" fill="#a8452b" text-anchor="start" ><tspan font-weight="600">Saved</tspan> · nothing; 50% zeros ≠ 2× faster</text>
+<text x="170" y="428" font-size="12" fill="#707579" text-anchor="start" >the zeros are still loaded and multiplied.</text>
+
+<rect x="24" y="450" width="652" height="138" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<text x="38" y="470" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Path 2 · values + metadata, supported 2:4 kernel</text>
+<rect x="38" y="484" width="26" height="24" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="51" y="496" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="64" y="484" width="26" height="24" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="77" y="496" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">7</text>
+<rect x="90" y="484" width="26" height="24" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="103" y="496" font-size="12.5" fill="#707579" text-anchor="middle" font-weight="600">0</text>
+<rect x="116" y="484" width="26" height="24" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1" />
+<text x="129" y="496" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−2</text>
+<text x="90" y="524" font-size="12" fill="#707579" text-anchor="middle" >group of 4</text>
+<line x1="146" y1="496" x2="160" y2="496" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="164" y="484" width="26" height="24" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="177" y="496" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">7</text>
+<rect x="192" y="484" width="26" height="24" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="205" y="496" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">−2</text>
+<text x="191" y="524" font-size="12" fill="#2f5d78" text-anchor="middle" >values</text>
+<rect x="164" y="536" width="26" height="24" rx="0" fill="#ffffff" stroke="#2f5d78" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="177" y="548" font-size="12.5" fill="#2f5d78" text-anchor="middle" font-weight="600">1</text>
+<rect x="192" y="536" width="26" height="24" rx="0" fill="#ffffff" stroke="#2f5d78" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="205" y="548" font-size="12.5" fill="#2f5d78" text-anchor="middle" font-weight="600">3</text>
+<text x="205" y="576" font-size="12" fill="#2f5d78" text-anchor="middle" >indices (0-based)</text>
+<text x="270" y="498" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Input</tspan> · values (7, −2) + indices (1, 3); metadata stored</text>
+<text x="270" y="526" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Operator</tspan> · 2:4 sparse kernel matching dtype, shape, layout</text>
+<text x="270" y="556" font-size="12.5" fill="#2f5d78" text-anchor="start" ><tspan font-weight="600">Saved</tspan> · 2 of every 4 weights; eligible ≠ selected tactic</text>
+
+<rect x="24" y="600" width="652" height="138" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<text x="38" y="620" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Path 3 · channels deleted, smaller shape</text>
+<rect x="38" y="640" width="60" height="44" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="68" y="654" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">W1</text>
+<text x="68" y="672" font-size="12.5" fill="#22262b" text-anchor="middle" >2×2</text>
+<line x1="102" y1="662" x2="112" y2="662" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="116" y="640" width="48" height="44" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="140" y="654" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">a</text>
+<text x="140" y="672" font-size="12.5" fill="#22262b" text-anchor="middle" >(2)</text>
+<line x1="168" y1="662" x2="178" y2="662" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="182" y="640" width="60" height="44" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="212" y="654" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">W2</text>
+<text x="212" y="672" font-size="12.5" fill="#22262b" text-anchor="middle" >2×2</text>
+<line x1="246" y1="662" x2="256" y2="662" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="260" y="640" width="48" height="44" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="284" y="654" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">y</text>
+<text x="284" y="672" font-size="12.5" fill="#22262b" text-anchor="middle" >(2)</text>
+<text x="170" y="708" font-size="12" fill="#707579" text-anchor="middle" >compact new shape</text>
+<text x="366" y="646" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Input</tspan> · W1 2×2, W2 2×2, a is 2 wide</text>
+<text x="366" y="676" font-size="12.5" fill="#22262b" text-anchor="start" ><tspan font-weight="600">Operator</tspan> · ordinary dense GEMM at the new shape</text>
+<text x="366" y="704" font-size="12.5" fill="#2f5d78" text-anchor="start" ><tspan font-weight="600">Saved</tspan> · fewer weights and multiply-adds</text>
+<text x="366" y="724" font-size="12" fill="#707579" text-anchor="start" >small shapes may still lose utilization; verify quality.</text>
+
+<line x1="14" y1="758" x2="686" y2="758" stroke="#e7e2d8" stroke-width="1" />
+<text x="24" y="778" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">What decides the outcome</text>
+<text x="24" y="802" font-size="12.5" fill="#707579" text-anchor="start" >•  A Wanda score mask zeroes single weights; it does not choose the two channels deleted here.</text>
+<text x="24" y="824" font-size="12.5" fill="#707579" text-anchor="start" >•  50% zeros ≠ 2× faster: the backend may still select a dense tactic for the layer.</text>
+<text x="24" y="846" font-size="12.5" fill="#707579" text-anchor="start" >•  2:4 is checked along the matmul reduction axis; not every 50% zero matrix qualifies.</text>
+<text x="24" y="868" font-size="12.5" fill="#707579" text-anchor="start" >•  Deleting channels changes every later input: verify quality, sometimes retrain.</text>
+<text x="24" y="890" font-size="12.5" fill="#707579" text-anchor="start" >•  End-to-end latency after quality passes is the judge, never the zero ratio.</text>
+</g>
+</svg>

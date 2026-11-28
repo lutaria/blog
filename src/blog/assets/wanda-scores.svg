@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="880" viewBox="0 0 700 880" role="img" aria-labelledby="title desc">
+<title id="title">Pruning Scores</title>
+<desc id="desc">Wanda pruning scores for one output column. Calibration inputs X=[[6,0.6],[8,0.8]] give input-column L2 norms [10,1]. With weights [0.2,1] the scores are [2,1], computed as |W[i,o]| times the L2 norm of input feature i over the calibration tokens. At 50% sparsity Wanda deletes weight 1 (score 1), while magnitude-only pruning deletes weight 0.2. The original outputs are [1.8,2.4]; the resulting L2 errors are 2 for deleting 0.2 and 1 for deleting 1. One weight is zeroed and the matrix shape is unchanged; this is a calibration heuristic, not a global error bound or a channel-deletion criterion.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#22262b" stroke-width="1.1" stroke-linecap="square"/></marker>
+<marker id="ar-w" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0.5 0.5L7 4L0.5 7.5" fill="none" stroke="#a8452b" stroke-width="1.1" stroke-linecap="square"/></marker>
+<pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.55"/></pattern>
+</defs>
+<rect width="700" height="880" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" dominant-baseline="central">
+<text x="14" y="20" font-size="12" fill="#707579" text-anchor="start" letter-spacing="0.9">PRUNING SCORES</text>
+<line x1="14" y1="27" x2="686" y2="27" stroke="#c3c8ce" stroke-width="1" />
+<text x="14" y="52" font-size="21" fill="#22262b" text-anchor="start" font-weight="600">Pruning Scores</text>
+<text x="14" y="73" font-size="12.5" fill="#707579" text-anchor="start" >Weight magnitude is not enough: a small weight on a large input can still matter.</text>
+<text x="14" y="92" font-size="12.5" fill="#707579" text-anchor="start" >Row-vector convention Y = XW, with X [calibration tokens, d_in] and W [d_in, d_out].</text>
+
+<text x="14" y="124" font-size="13" fill="#a8452b" text-anchor="start" font-weight="700">1</text>
+<text x="32" y="124" font-size="14" fill="#22262b" text-anchor="start" font-weight="600">Measure each input feature over the calibration tokens</text>
+<text x="112" y="146" font-size="12" fill="#707579" text-anchor="start">input features (d_in = 2) →</text>
+<text x="144" y="164" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">input 1</text>
+<text x="208" y="164" font-size="12.5" fill="#22262b" text-anchor="middle" font-weight="600">input 2</text>
+<text x="42" y="204" font-size="12" fill="#707579" text-anchor="middle" transform="rotate(-90 42 204)">calibration tokens →</text>
+<text x="100" y="185" font-size="12.5" fill="#22262b" text-anchor="end" >token 1</text>
+<text x="100" y="231" font-size="12.5" fill="#22262b" text-anchor="end" >token 2</text>
+<rect x="112" y="176" width="64" height="46" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="144" y="199" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">6</text>
+<rect x="176" y="176" width="64" height="46" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="208" y="199" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">0.6</text>
+<rect x="112" y="222" width="64" height="46" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="144" y="245" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">8</text>
+<rect x="176" y="222" width="64" height="46" rx="0" fill="#ffffff" stroke="#22262b" stroke-width="1.1" />
+<text x="208" y="245" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">0.8</text>
+<line x1="144" y1="272" x2="144" y2="290" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<line x1="208" y1="272" x2="208" y2="290" stroke="#22262b" stroke-width="1.1" marker-end="url(#ar)" />
+<rect x="112" y="294" width="64" height="40" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.2" />
+<text x="144" y="314" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">10</text>
+<rect x="176" y="294" width="64" height="40" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.2" />
+<text x="208" y="314" font-size="17" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<text x="112" y="352" font-size="12" fill="#2f5d78" text-anchor="start" font-weight="600">input-column L2 norm ‖X[:, i]‖₂</text>
+<text x="112" y="372" font-size="12" fill="#707579" text-anchor="start" >√(6² + 8²) = 10      √(0.6² + 0.8²) = 1</text>
+
+<text x="368" y="150" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">Norm along the token axis</text>
+<text x="368" y="176" font-size="12.5" fill="#22262b" text-anchor="start" >The norm for input i is taken</text>
+<text x="368" y="194" font-size="12.5" fill="#22262b" text-anchor="start" >down its column, over the two</text>
+<text x="368" y="212" font-size="12.5" fill="#22262b" text-anchor="start" >calibration tokens.</text>
+<text x="368" y="238" font-size="12.5" fill="#707579" text-anchor="start" >It is not one token's activation,</text>
+<text x="368" y="256" font-size="12.5" fill="#707579" text-anchor="start" >and not a norm over outputs.</text>
+<text x="368" y="290" font-size="13" fill="#2f5d78" text-anchor="start" font-weight="600">Fixed output, compare inputs</text>
+<text x="368" y="314" font-size="12.5" fill="#2f5d78" text-anchor="start" >Each output column ranks its own</text>
+<text x="368" y="332" font-size="12.5" fill="#2f5d78" text-anchor="start" >input rows; there is one output here.</text>
+
+<text x="14" y="424" font-size="13" fill="#a8452b" text-anchor="start" font-weight="700">2</text>
+<text x="32" y="424" font-size="14" fill="#22262b" text-anchor="start" font-weight="600">Multiply by the weight of one output column</text>
+<rect x="24" y="440" width="652" height="30" rx="0" fill="#f4f5f6" stroke="#c3c8ce" stroke-width="1" />
+<text x="40" y="455" font-size="12" fill="#707579" text-anchor="start" font-weight="600">input feature i</text>
+<text x="214" y="455" font-size="12" fill="#707579" text-anchor="start" font-weight="600">weight |W[i, o]|</text>
+<text x="352" y="455" font-size="12" fill="#707579" text-anchor="start" font-weight="600">norm ‖X[:, i]‖₂</text>
+<text x="512" y="455" font-size="12" fill="#707579" text-anchor="start" font-weight="600">score</text>
+<text x="660" y="455" font-size="12" fill="#707579" text-anchor="end" >o = 1</text>
+<rect x="24" y="470" width="652" height="44" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<text x="40" y="492" font-size="13.5" fill="#22262b" text-anchor="start" font-weight="600">input 1</text>
+<text x="214" y="492" font-size="14" fill="#22262b" text-anchor="start" >0.2</text>
+<text x="352" y="492" font-size="14" fill="#22262b" text-anchor="start" >10</text>
+<text x="512" y="492" font-size="12" fill="#707579" text-anchor="start" >0.2 × 10 =</text>
+<rect x="600" y="477" width="56" height="30" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="628" y="492" font-size="15" fill="#22262b" text-anchor="middle" font-weight="600">2</text>
+<rect x="24" y="514" width="652" height="44" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" />
+<text x="40" y="536" font-size="13.5" fill="#22262b" text-anchor="start" font-weight="600">input 2</text>
+<text x="214" y="536" font-size="14" fill="#22262b" text-anchor="start" >1</text>
+<text x="352" y="536" font-size="14" fill="#22262b" text-anchor="start" >1</text>
+<text x="512" y="536" font-size="12" fill="#707579" text-anchor="start" >1 × 1 =</text>
+<rect x="600" y="521" width="56" height="30" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="628" y="536" font-size="15" fill="#22262b" text-anchor="middle" font-weight="600">1</text>
+<text x="24" y="580" font-size="13.5" fill="#22262b" text-anchor="start" >score[i, o] = |W[i, o]| × ‖X[:, i]‖₂</text>
+<text x="320" y="580" font-size="12" fill="#707579" text-anchor="start" >norms over tokens · ranking inside one output column</text>
+
+<text x="14" y="620" font-size="13" fill="#a8452b" text-anchor="start" font-weight="700">3</text>
+<text x="32" y="620" font-size="14" fill="#22262b" text-anchor="start" font-weight="600">Drop the lower score at 50% sparsity</text>
+<text x="34" y="648" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">Scores in output column o = 1</text>
+<text x="40" y="676" font-size="12.5" fill="#22262b" text-anchor="start" >input 1</text>
+<rect x="112" y="665" width="190" height="22" rx="0" fill="#eef1f4" stroke="#2f5d78" stroke-width="1.1" />
+<text x="312" y="676" font-size="13" fill="#22262b" text-anchor="start" font-weight="600">2 · keep</text>
+<text x="40" y="710" font-size="12.5" fill="#22262b" text-anchor="start" >input 2</text>
+<rect x="112" y="699" width="95" height="22" rx="0" fill="url(#hw)" stroke="#a8452b" stroke-width="1.1" stroke-dasharray="3 2" />
+<text x="312" y="710" font-size="13" fill="#a8452b" text-anchor="start" font-weight="600">1 · delete</text>
+<text x="34" y="744" font-size="12" fill="#707579" text-anchor="start" >The larger weight (1) goes: its column norm is 1.</text>
+<text x="34" y="762" font-size="12" fill="#707579" text-anchor="start" >The smaller weight (0.2) stays: its column norm is 10.</text>
+
+<text x="380" y="648" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">Original output [1.8, 2.4]</text>
+<line x1="366" y1="632" x2="366" y2="772" stroke="#d9d4c9" stroke-width="1" />
+<text x="380" y="670" font-size="12" fill="#707579" text-anchor="start" font-weight="600">choice</text>
+<text x="462" y="670" font-size="12" fill="#707579" text-anchor="start" font-weight="600">deleted weight</text>
+<text x="556" y="670" font-size="12" fill="#707579" text-anchor="start" font-weight="600">output error</text>
+<text x="650" y="670" font-size="12" fill="#707579" text-anchor="middle" font-weight="600">L2</text>
+<text x="380" y="696" font-size="12.5" fill="#22262b" text-anchor="start" >magnitude</text>
+<text x="462" y="696" font-size="12.5" fill="#22262b" text-anchor="start" >0.2</text>
+<text x="556" y="696" font-size="12.5" fill="#22262b" text-anchor="start" >[1.2, 1.6]</text>
+<text x="650" y="696" font-size="13" fill="#a8452b" text-anchor="middle" font-weight="600">2</text>
+<text x="380" y="722" font-size="12.5" fill="#22262b" text-anchor="start" >Wanda</text>
+<text x="462" y="722" font-size="12.5" fill="#22262b" text-anchor="start" >1</text>
+<text x="556" y="722" font-size="12.5" fill="#22262b" text-anchor="start" >[0.6, 0.8]</text>
+<text x="650" y="722" font-size="13" fill="#2f5d78" text-anchor="middle" font-weight="600">1</text>
+<text x="380" y="750" font-size="12" fill="#707579" text-anchor="start" >Recompute: error = removed weight × its input column.</text>
+
+<line x1="14" y1="786" x2="686" y2="786" stroke="#e7e2d8" stroke-width="1" />
+<text x="24" y="806" font-size="12.5" fill="#22262b" text-anchor="start" font-weight="600">What this example does and does not show</text>
+<text x="24" y="828" font-size="12" fill="#707579" text-anchor="start" >Single output; illustrative. One weight becomes zero, so W keeps its shape and a dense kernel still reads it.</text>
+<text x="24" y="848" font-size="12" fill="#707579" text-anchor="start" >The norm is estimated on calibration data; this heuristic is not a global error bound.</text>
+<text x="24" y="868" font-size="12" fill="#707579" text-anchor="start" >A single-weight mask is not a channel-deletion plan: choosing the 2×2 model needs its own structural criterion.</text>
+</g>
+</svg>

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1080" viewBox="0 0 700 1080" role="img" aria-labelledby="title desc">
+<title id="title">Expert Placement</title>
+<desc id="desc">The same MoE layer and the same 24 logical token-expert pairs (A 6, B 5, C 4, D 3, E 2, F 2, G 1, H 1) under three placements. A original: ranks carry 11, 7, 4, 2 pairs, no extra weight. B re-placement: still one copy of each expert, but A/H, B/G, C/E and D/F share ranks; loads become 7, 6, 6, 5. C hot replica: keep A&#x27;s layout and add one dashed physical copy A&#x27; of A, splitting A&#x27;s six pairs 3+3; loads become 8, 7, 4, 5 at the cost of one extra expert weight. Every pair executes exactly once. Illustrative data, not EPLB measurements.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#22262b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+<marker id="ar-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.3" stroke-linecap="round"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.42"/></pattern>
+<pattern id="hatch-warm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2f5d78" stroke-width="1.2" opacity="0.42"/></pattern>
+</defs>
+<rect width="700" height="1080" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">EXPERT PLACEMENT</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">Expert Placement</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">Illustrative data, not measured · one layer · 4 ranks × 2 logical slots · 8 experts</text>
+<text x="20" y="110" font-size="12" fill="#5b6167">solid = logical expert slot   dashed = extra physical copy   bar = pairs on that rank</text>
+<rect x="20" y="138" width="660" height="268" rx="0" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+<text x="34" y="160" font-size="16" fill="#22262b" font-weight="600">A · Original layout</text>
+<text x="34" y="182" font-size="12.5" fill="#5b6167">Insertion order puts popular A and B on the same rank</text>
+<text x="34" y="218" font-size="12" fill="#5b6167">rank 0</text>
+<rect x="100" y="200" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="212" font-size="13" fill="#22262b" font-weight="600">A</text>
+<text x="110" y="227" font-size="12" fill="#5b6167">6 pairs</text>
+<rect x="212" y="200" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="212" font-size="13" fill="#22262b" font-weight="600">B</text>
+<text x="222" y="227" font-size="12" fill="#5b6167">5 pairs</text>
+<rect x="450" y="208" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="208" width="150.0" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="218" font-size="14" fill="#22262b" font-weight="600">11</text>
+<text x="34" y="262" font-size="12" fill="#5b6167">rank 1</text>
+<rect x="100" y="244" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="256" font-size="13" fill="#22262b" font-weight="600">C</text>
+<text x="110" y="271" font-size="12" fill="#5b6167">4 pairs</text>
+<rect x="212" y="244" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="256" font-size="13" fill="#22262b" font-weight="600">D</text>
+<text x="222" y="271" font-size="12" fill="#5b6167">3 pairs</text>
+<rect x="450" y="252" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="252" width="95.45454545454545" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="262" font-size="14" fill="#22262b" font-weight="600">7</text>
+<text x="34" y="306" font-size="12" fill="#5b6167">rank 2</text>
+<rect x="100" y="288" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="300" font-size="13" fill="#22262b" font-weight="600">E</text>
+<text x="110" y="315" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="212" y="288" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="300" font-size="13" fill="#22262b" font-weight="600">F</text>
+<text x="222" y="315" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="450" y="296" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="296" width="54.54545454545455" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="306" font-size="14" fill="#22262b" font-weight="600">4</text>
+<text x="34" y="350" font-size="12" fill="#5b6167">rank 3</text>
+<rect x="100" y="332" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="344" font-size="13" fill="#22262b" font-weight="600">G</text>
+<text x="110" y="359" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="212" y="332" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="344" font-size="13" fill="#22262b" font-weight="600">H</text>
+<text x="222" y="359" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="450" y="340" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="340" width="27.272727272727273" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="350" font-size="14" fill="#22262b" font-weight="600">2</text>
+<text x="34" y="386" font-size="12.5" fill="#2f5d78">mean 6 · busiest rank 11 · total 24 · extra weights 0</text>
+<rect x="20" y="424" width="660" height="268" rx="0" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+<text x="34" y="446" font-size="16" fill="#22262b" font-weight="600">B · Re-placement</text>
+<text x="34" y="468" font-size="12.5" fill="#5b6167">Move which logical experts share a rank; still one weight copy each</text>
+<text x="34" y="504" font-size="12" fill="#5b6167">rank 0</text>
+<rect x="100" y="486" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="498" font-size="13" fill="#22262b" font-weight="600">A</text>
+<text x="110" y="513" font-size="12" fill="#5b6167">6 pairs</text>
+<rect x="212" y="486" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="498" font-size="13" fill="#22262b" font-weight="600">H</text>
+<text x="222" y="513" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="450" y="494" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="494" width="95.45454545454545" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="504" font-size="14" fill="#22262b" font-weight="600">7</text>
+<text x="34" y="548" font-size="12" fill="#5b6167">rank 1</text>
+<rect x="100" y="530" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="542" font-size="13" fill="#22262b" font-weight="600">B</text>
+<text x="110" y="557" font-size="12" fill="#5b6167">5 pairs</text>
+<rect x="212" y="530" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="542" font-size="13" fill="#22262b" font-weight="600">G</text>
+<text x="222" y="557" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="450" y="538" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="538" width="81.81818181818181" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="548" font-size="14" fill="#22262b" font-weight="600">6</text>
+<text x="34" y="592" font-size="12" fill="#5b6167">rank 2</text>
+<rect x="100" y="574" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="586" font-size="13" fill="#22262b" font-weight="600">C</text>
+<text x="110" y="601" font-size="12" fill="#5b6167">4 pairs</text>
+<rect x="212" y="574" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="586" font-size="13" fill="#22262b" font-weight="600">E</text>
+<text x="222" y="601" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="450" y="582" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="582" width="81.81818181818181" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="592" font-size="14" fill="#22262b" font-weight="600">6</text>
+<text x="34" y="636" font-size="12" fill="#5b6167">rank 3</text>
+<rect x="100" y="618" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="630" font-size="13" fill="#22262b" font-weight="600">D</text>
+<text x="110" y="645" font-size="12" fill="#5b6167">3 pairs</text>
+<rect x="212" y="618" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="630" font-size="13" fill="#22262b" font-weight="600">F</text>
+<text x="222" y="645" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="450" y="626" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="626" width="68.18181818181819" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="636" font-size="14" fill="#22262b" font-weight="600">5</text>
+<text x="34" y="672" font-size="12.5" fill="#2f5d78">mean 6 · busiest rank 7 · total 24 · extra weights 0</text>
+<rect x="20" y="710" width="660" height="268" rx="0" fill="none" stroke="#e7e2d8" stroke-width="1"/>
+<text x="34" y="732" font-size="16" fill="#22262b" font-weight="600">C · Hot replica</text>
+<text x="34" y="754" font-size="12.5" fill="#5b6167">Keep A&#x27;s layout and give A one dashed physical copy A′; A&#x27;s 6 pairs split 3+3</text>
+<text x="34" y="790" font-size="12" fill="#5b6167">rank 0</text>
+<rect x="100" y="772" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="784" font-size="13" fill="#22262b" font-weight="600">A</text>
+<text x="110" y="799" font-size="12" fill="#5b6167">3 pairs</text>
+<rect x="212" y="772" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="784" font-size="13" fill="#22262b" font-weight="600">B</text>
+<text x="222" y="799" font-size="12" fill="#5b6167">5 pairs</text>
+<rect x="450" y="780" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="780" width="109.0909090909091" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="790" font-size="14" fill="#22262b" font-weight="600">8</text>
+<text x="34" y="834" font-size="12" fill="#5b6167">rank 1</text>
+<rect x="100" y="816" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="828" font-size="13" fill="#22262b" font-weight="600">C</text>
+<text x="110" y="843" font-size="12" fill="#5b6167">4 pairs</text>
+<rect x="212" y="816" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="828" font-size="13" fill="#22262b" font-weight="600">D</text>
+<text x="222" y="843" font-size="12" fill="#5b6167">3 pairs</text>
+<rect x="450" y="824" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="824" width="95.45454545454545" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="834" font-size="14" fill="#22262b" font-weight="600">7</text>
+<text x="34" y="878" font-size="12" fill="#5b6167">rank 2</text>
+<rect x="100" y="860" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="872" font-size="13" fill="#22262b" font-weight="600">E</text>
+<text x="110" y="887" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="212" y="860" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="872" font-size="13" fill="#22262b" font-weight="600">F</text>
+<text x="222" y="887" font-size="12" fill="#5b6167">2 pairs</text>
+<rect x="450" y="868" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="868" width="54.54545454545455" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="878" font-size="14" fill="#22262b" font-weight="600">4</text>
+<text x="34" y="922" font-size="12" fill="#5b6167">rank 3</text>
+<rect x="100" y="904" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="110" y="916" font-size="13" fill="#22262b" font-weight="600">G</text>
+<text x="110" y="931" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="212" y="904" width="105" height="34" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="222" y="916" font-size="13" fill="#22262b" font-weight="600">H</text>
+<text x="222" y="931" font-size="12" fill="#5b6167">1 pair</text>
+<rect x="324" y="904" width="105" height="34" rx="0" fill="#ffffff" stroke="#a8452b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="334" y="916" font-size="13" fill="#a8452b" font-weight="600">A′</text>
+<text x="334" y="931" font-size="12" fill="#5b6167">3 pairs</text>
+<rect x="450" y="912" width="150" height="18" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="450" y="912" width="68.18181818181819" height="18" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="612" y="922" font-size="14" fill="#22262b" font-weight="600">5</text>
+<text x="34" y="958" font-size="12.5" fill="#2f5d78">mean 6 · busiest rank 8 · total 24 · extra weights 1 copy of A</text>
+<line x1="20" y1="1002" x2="680" y2="1002" stroke="#e7e2d8" stroke-width="1"/>
+<text x="20" y="1022" font-size="12" fill="#5b6167">B and C are independent options, not sequential steps. Total pairs stay 24 in every panel</text>
+<text x="20" y="1038" font-size="12" fill="#5b6167">and each pair runs once, never once per replica. Training must merge each replica&#x27;s gradient</text>
+<text x="20" y="1054" font-size="12" fill="#5b6167">back to its owner and keep weights in sync; inference replicas are read-only between updates.</text>
+</g>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="730" viewBox="0 0 700 730" role="img" aria-labelledby="title desc">
+<title id="title">MoE Dispatch</title>
+<desc id="desc">Every token carries top-2 expert labels. Dispatch packs (token, expert) pairs by destination rank and sends them once across the device boundary; each rank runs grouped GEMM for its experts. Combine returns that batch&#x27;s outputs along the original path and weights them. Dispatch and combine are two one-way collectives, the two stages of one forward, not two round trips. Lower panel: four ranks carry 58, 72, 118 and 66 pairs, summing to 314 = U*k for U=157, k=2. With comparable pair costs and hardware, and expert compute as the bottleneck, the busiest rank's load is a time proxy; communication and overlap must be measured separately. Illustrative data, not measured.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#22262b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+<marker id="ar-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.3" stroke-linecap="round"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.42"/></pattern>
+<pattern id="hatch-warm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2f5d78" stroke-width="1.2" opacity="0.42"/></pattern>
+</defs>
+<rect width="700" height="730" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">MOE DISPATCH</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">MoE Dispatch</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">Illustrative data · U = 157, k = 2 → U·k = 314 pairs · 3 tokens drawn at left</text>
+<text x="20" y="112" font-size="16" fill="#22262b" font-weight="600">A · Dispatch and combine · both are one-way collectives</text>
+<rect x="20" y="150" width="92" height="44" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="30" y="165" font-size="13" fill="#22262b" font-weight="600">t1</text>
+<text x="30" y="183" font-size="12" fill="#2f5d78">E1  E3</text>
+<rect x="20" y="208" width="92" height="44" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="30" y="223" font-size="13" fill="#22262b" font-weight="600">t2</text>
+<text x="30" y="241" font-size="12" fill="#2f5d78">E2  E5</text>
+<rect x="20" y="266" width="92" height="44" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="1"/>
+<text x="30" y="281" font-size="13" fill="#22262b" font-weight="600">t3</text>
+<text x="30" y="299" font-size="12" fill="#2f5d78">E4  E7</text>
+<text x="20" y="324" font-size="12" fill="#5b6167">each token has two labels</text>
+<line x1="132" y1="138" x2="132" y2="350" stroke="#c3c8ce" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="136" y="132" font-size="12" fill="#5b6167">device boundary</text>
+<line x1="120" y1="158" x2="150" y2="158" stroke="#2f5d78" stroke-width="2" marker-end="url(#ar-b)"/>
+<line x1="150" y1="304" x2="120" y2="304" stroke="#a8452b" stroke-width="2" marker-end="url(#ar-w)"/>
+<text x="20" y="342" font-size="12" fill="#5b6167">blue = dispatch (one way) · warm = combine (one way)</text>
+<rect x="150" y="138" width="125" height="178" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="162" y="158" font-size="13" fill="#22262b" font-weight="600">rank 0</text>
+<rect x="162" y="174" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="168" y="186" font-size="12.5" fill="#22262b" font-weight="600">E1</text>
+<text x="168" y="203" font-size="12" fill="#5b6167">26 tokens</text>
+<rect x="162" y="220" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="168" y="232" font-size="12.5" fill="#22262b" font-weight="600">E2</text>
+<text x="168" y="249" font-size="12" fill="#5b6167">32 tokens</text>
+<line x1="162" y1="270" x2="263" y2="270" stroke="#e7e2d8" stroke-width="1"/>
+<text x="162" y="290" font-size="14" fill="#2f5d78" font-weight="600">58 pairs</text>
+<rect x="285" y="138" width="125" height="178" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="297" y="158" font-size="13" fill="#22262b" font-weight="600">rank 1</text>
+<rect x="297" y="174" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="303" y="186" font-size="12.5" fill="#22262b" font-weight="600">E3</text>
+<text x="303" y="203" font-size="12" fill="#5b6167">30 tokens</text>
+<rect x="297" y="220" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="303" y="232" font-size="12.5" fill="#22262b" font-weight="600">E4</text>
+<text x="303" y="249" font-size="12" fill="#5b6167">42 tokens</text>
+<line x1="297" y1="270" x2="398" y2="270" stroke="#e7e2d8" stroke-width="1"/>
+<text x="297" y="290" font-size="14" fill="#2f5d78" font-weight="600">72 pairs</text>
+<rect x="420" y="138" width="125" height="178" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="432" y="158" font-size="13" fill="#22262b" font-weight="600">rank 2</text>
+<rect x="432" y="174" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="438" y="186" font-size="12.5" fill="#22262b" font-weight="600">E5</text>
+<text x="438" y="203" font-size="12" fill="#5b6167">60 tokens</text>
+<rect x="432" y="220" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="438" y="232" font-size="12.5" fill="#22262b" font-weight="600">E6</text>
+<text x="438" y="249" font-size="12" fill="#5b6167">58 tokens</text>
+<line x1="432" y1="270" x2="533" y2="270" stroke="#e7e2d8" stroke-width="1"/>
+<text x="432" y="290" font-size="14" fill="#2f5d78" font-weight="600">118 pairs</text>
+<rect x="555" y="138" width="125" height="178" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1"/>
+<text x="567" y="158" font-size="13" fill="#22262b" font-weight="600">rank 3</text>
+<rect x="567" y="174" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="573" y="186" font-size="12.5" fill="#22262b" font-weight="600">E7</text>
+<text x="573" y="203" font-size="12" fill="#5b6167">30 tokens</text>
+<rect x="567" y="220" width="101" height="38" rx="0" fill="#f6f1e6" stroke="#c3c8ce" stroke-width="0.8"/>
+<text x="573" y="232" font-size="12.5" fill="#22262b" font-weight="600">E8</text>
+<text x="573" y="249" font-size="12" fill="#5b6167">36 tokens</text>
+<line x1="567" y1="270" x2="668" y2="270" stroke="#e7e2d8" stroke-width="1"/>
+<text x="567" y="290" font-size="14" fill="#2f5d78" font-weight="600">66 pairs</text>
+<text x="150" y="362" font-size="12" fill="#5b6167">two experts per rank · grouped GEMM · no token loss or padding</text>
+<text x="20" y="382" font-size="12" fill="#5b6167">Payload per forward in the whole EP group: q_D·U·k·d_e for dispatch plus q_C·U·k·d_e for</text>
+<text x="20" y="399" font-size="12" fill="#5b6167">combine (q_D, q_C = bytes per element). This is the logical per-pair copy baseline: local</text>
+<text x="20" y="416" font-size="12" fill="#5b6167">routing and destination-group dedup are not subtracted; GEMM and backward are excluded.</text>
+<line x1="20" y1="446" x2="680" y2="446" stroke="#e7e2d8" stroke-width="1"/>
+<text x="20" y="472" font-size="16" fill="#22262b" font-weight="600">B · Per-rank load</text>
+<text x="20" y="507" font-size="12.5" fill="#5b6167">rank 0</text>
+<rect x="90" y="496" width="380" height="22" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="90" y="496" width="179.8" height="22" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="480" y="507" font-size="13" fill="#22262b" font-weight="600">58</text>
+<text x="20" y="545" font-size="12.5" fill="#5b6167">rank 1</text>
+<rect x="90" y="534" width="380" height="22" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="90" y="534" width="223.20000000000002" height="22" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="480" y="545" font-size="13" fill="#22262b" font-weight="600">72</text>
+<text x="20" y="583" font-size="12.5" fill="#5b6167">rank 2</text>
+<rect x="90" y="572" width="380" height="22" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="90" y="572" width="365.8" height="22" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="480" y="583" font-size="13" fill="#22262b" font-weight="600">118</text>
+<text x="20" y="621" font-size="12.5" fill="#5b6167">rank 3</text>
+<rect x="90" y="610" width="380" height="22" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="90" y="610" width="204.6" height="22" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="480" y="621" font-size="13" fill="#22262b" font-weight="600">66</text>
+<line x1="333.35" y1="492" x2="333.35" y2="634" stroke="#5b6167" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="333.35" y="486" font-size="12" fill="#5b6167" text-anchor="middle">mean 78.5</text>
+<text x="20" y="676" font-size="12.5" fill="#5b6167">Σ = 314 = U·k. With comparable pair costs and hardware, the busiest rank&#x27;s load is a</text>
+<text x="20" y="696" font-size="12.5" fill="#5b6167">time proxy only when expert compute is the bottleneck; communication and overlap are separate.</text>
+</g>
+</svg>

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="650" viewBox="0 0 700 650" role="img" aria-labelledby="title desc">
+<title id="title">Pipeline Bubbles</title>
+<desc id="desc">1F1B with four stages and four microbatches. Each stage executes four forwards, four backwards and six idle slots, so the bubble is 6/14 = 42.9%. The lower bars add microbatches at fixed n_P=4 and add stages at fixed m=16. Bubble fraction follows (n_P-1)/(m+n_P-1). All six bars share one 0-100% track, so fill width is 150 px times beta and equal percentages have equal length. Numbers are analytic, not measured.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#22262b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-linecap="round"/></marker>
+<marker id="ar-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.3" stroke-linecap="round"/></marker>
+<marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8.5 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.3" stroke-linecap="round"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a6" stroke-width="1.2" opacity="0.42"/></pattern>
+<pattern id="hatch-warm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a8452b" stroke-width="1.2" opacity="0.5"/></pattern>
+<pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2f5d78" stroke-width="1.2" opacity="0.42"/></pattern>
+</defs>
+<rect width="700" height="650" fill="#ffffff"/>
+<g font-family="'Helvetica Neue', Helvetica, 'Noto Sans SC', 'Noto Sans CJK SC', Arial, sans-serif" dominant-baseline="central">
+<text x="20" y="24" font-size="12" fill="#5b6167" letter-spacing="1.2">PIPELINE PARALLELISM</text>
+<line x1="20" y1="34" x2="680" y2="34" stroke="#c3c8ce" stroke-width="1"/>
+<text x="20" y="60" font-size="23" fill="#22262b" font-weight="600">Pipeline Bubbles</text>
+<text x="20" y="84" font-size="12.5" fill="#5b6167">n_P = 4, m = 4 · one F and one B occupy equal slots · balanced stages, no communication time</text>
+<rect x="20" y="98" width="18" height="14" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="44" y="105" font-size="12.5" fill="#5b6167">forward</text>
+<rect x="110" y="98" width="18" height="14" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="134" y="105" font-size="12.5" fill="#5b6167">backward</text>
+<rect x="214" y="98" width="18" height="14" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="238" y="105" font-size="12.5" fill="#5b6167">idle (bubble)</text>
+<text x="680" y="105" font-size="12.5" fill="#5b6167" text-anchor="end">4 F + 4 B + 6 idle per stage</text>
+<text x="97.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">0</text>
+<text x="140.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">1</text>
+<text x="183.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">2</text>
+<text x="226.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">3</text>
+<text x="269.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">4</text>
+<text x="312.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">5</text>
+<text x="355.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">6</text>
+<text x="398.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">7</text>
+<text x="441.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">8</text>
+<text x="484.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">9</text>
+<text x="527.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">10</text>
+<text x="570.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">11</text>
+<text x="613.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">12</text>
+<text x="656.5" y="136" font-size="12" fill="#5b6167" text-anchor="middle">13</text>
+<text x="66" y="170.0" font-size="12.5" fill="#5b6167" text-anchor="end">stage 0</text>
+<rect x="77" y="152" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="97.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F1</text>
+<rect x="120" y="152" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="140.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F2</text>
+<rect x="163" y="152" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="183.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F3</text>
+<rect x="206" y="152" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="226.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F4</text>
+<rect x="249" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="292" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="335" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="378" y="152" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="398.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B1</text>
+<rect x="421" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="464" y="152" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="484.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B2</text>
+<rect x="507" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="550" y="152" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="570.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B3</text>
+<rect x="593" y="152" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="636" y="152" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="656.5" y="170.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B4</text>
+<text x="66" y="210.0" font-size="12.5" fill="#5b6167" text-anchor="end">stage 1</text>
+<rect x="77" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="120" y="192" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="140.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F1</text>
+<rect x="163" y="192" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="183.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F2</text>
+<rect x="206" y="192" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="226.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F3</text>
+<rect x="249" y="192" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="269.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F4</text>
+<rect x="292" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="335" y="192" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="355.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B1</text>
+<rect x="378" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="421" y="192" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="441.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B2</text>
+<rect x="464" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="507" y="192" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="527.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B3</text>
+<rect x="550" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="593" y="192" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="613.5" y="210.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B4</text>
+<rect x="636" y="192" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66" y="250.0" font-size="12.5" fill="#5b6167" text-anchor="end">stage 2</text>
+<rect x="77" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="120" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="163" y="232" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="183.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F1</text>
+<rect x="206" y="232" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="226.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F2</text>
+<rect x="249" y="232" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="269.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F3</text>
+<rect x="292" y="232" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="312.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B1</text>
+<rect x="335" y="232" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="355.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F4</text>
+<rect x="378" y="232" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="398.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B2</text>
+<rect x="421" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="464" y="232" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="484.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B3</text>
+<rect x="507" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="550" y="232" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="570.5" y="250.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B4</text>
+<rect x="593" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="636" y="232" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66" y="290.0" font-size="12.5" fill="#5b6167" text-anchor="end">stage 3</text>
+<rect x="77" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="120" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="163" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="206" y="272" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="226.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F1</text>
+<rect x="249" y="272" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="269.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B1</text>
+<rect x="292" y="272" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="312.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F2</text>
+<rect x="335" y="272" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="355.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B2</text>
+<rect x="378" y="272" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="398.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F3</text>
+<rect x="421" y="272" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="441.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B3</text>
+<rect x="464" y="272" width="41" height="36" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="484.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">F4</text>
+<rect x="507" y="272" width="41" height="36" rx="0" fill="#a8452b" stroke="#a8452b" stroke-width="0"/>
+<text x="527.5" y="290.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="600">B4</text>
+<rect x="550" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="593" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="636" y="272" width="41" height="36" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="76" y="328" font-size="12" fill="#5b6167">time (equal slots)</text>
+<text x="20" y="366" font-size="15" fill="#22262b" font-weight="600">β = (n_P − 1) / (m + n_P − 1)    = 3 / 7 = 42.9%</text>
+<text x="520" y="366" font-size="12.5" fill="#5b6167">bubble = idle / total</text>
+<line x1="20" y1="386" x2="680" y2="386" stroke="#e7e2d8" stroke-width="1"/>
+<text x="20" y="412" font-size="14" fill="#22262b" font-weight="600">same n_P = 4, more m</text>
+<text x="20" y="446" font-size="12.5" fill="#5b6167">m = 4</text>
+<rect x="102" y="438" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="102" y="438" width="64.285714" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="270" y="446" font-size="12.5" fill="#22262b">42.9%</text>
+<text x="20" y="476" font-size="12.5" fill="#5b6167">m = 16</text>
+<rect x="102" y="468" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="102" y="468" width="23.684211" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="270" y="476" font-size="12.5" fill="#22262b">15.8%</text>
+<text x="20" y="506" font-size="12.5" fill="#5b6167">m = 64</text>
+<rect x="102" y="498" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="102" y="498" width="6.716418" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="270" y="506" font-size="12.5" fill="#22262b">4.5%</text>
+<text x="370" y="412" font-size="14" fill="#22262b" font-weight="600">same m = 16, more stages</text>
+<text x="370" y="446" font-size="12.5" fill="#5b6167">n_P = 2</text>
+<rect x="452" y="438" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="452" y="438" width="8.823529" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="620" y="446" font-size="12.5" fill="#22262b">5.9%</text>
+<text x="370" y="476" font-size="12.5" fill="#5b6167">n_P = 4</text>
+<rect x="452" y="468" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="452" y="468" width="23.684211" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="620" y="476" font-size="12.5" fill="#22262b">15.8%</text>
+<text x="370" y="506" font-size="12.5" fill="#5b6167">n_P = 8</text>
+<rect x="452" y="498" width="150" height="16" rx="0" fill="#ffffff" stroke="#c3c8ce" stroke-width="0.8"/>
+<rect x="452" y="498" width="45.652174" height="16" rx="0" fill="#2f5d78" stroke="#2f5d78" stroke-width="0"/>
+<text x="620" y="506" font-size="12.5" fill="#22262b">30.4%</text>
+<text x="20" y="530" font-size="12.5" fill="#5b6167">Both groups share one 0–100% scale; bar length = 150 px × β, so equal β is equally long.</text>
+<line x1="20" y1="546" x2="680" y2="546" stroke="#e7e2d8" stroke-width="1"/>
+<text x="20" y="566" font-size="12.5" fill="#5b6167">Each stage runs m forwards and m backwards. F_i reaches stage s+1 only after F_i at s;</text>
+<text x="20" y="587" font-size="12.5" fill="#5b6167">B_i at s only after B_i at s+1; every B_i follows its own F_i, and the optimizer step flushes</text>
+<text x="20" y="608" font-size="12.5" fill="#5b6167">after the last B. Larger m also raises the global batch, so adding microbatches is not free.</text>
+<text x="20" y="629" font-size="12.5" fill="#5b6167">The bars are analytic examples, not measurements.</text>
+</g>
+</svg>
