@@ -65,7 +65,7 @@ $W_1$ 按列切，$W_2$ 按行切，每个 rank 只算一部分中间维度，�
 * **发送量与计算量之比约为 $n_T/d_{\mathrm{ff}}$。** 固定 $n_T$、忽略 collective 常数，每 rank 每次消息是 $S\times d_{\mathrm{model}}$ 激活，局部 GEMM 主项为 $O(Sd_{\mathrm{model}}d_{\mathrm{ff}}/n_T)$，两者相比还带 $n_T$。
 * **所以 TP 通常留在单机 NVLink 域。** 跨节点 InfiniBand 只改变有效带宽与延迟；算法字节数与 FLOPs 不变，变的是通信时间占比。
 
-SP 减少逐 token 算子的重复激活。LayerNorm、dropout 等在 TP 下每卡重复同一份激活；SP 沿 $S$ 切开，all-reduce 换 reduce-scatter 与 all-gather，通信字节不变，这部分激活按 $n_T$ 下降<sup class="citation"><a href="#ref-4" aria-label="参考文献 4">[4]</a></sup>。
+SP 减少逐 token 算子在 TP 下的重复激活：LayerNorm、dropout 等本来每卡各算一份，结果重复。SP 沿 $S$ 切开，通信从 all-reduce 换成 reduce-scatter 加 all-gather，字节数不变，这部分激活按 $n_T$ 下降<sup class="citation"><a href="#ref-4" aria-label="参考文献 4">[4]</a></sup>。
 
 ![TP and SP](assets/tp-sp.svg)
 
@@ -175,7 +175,7 @@ DeepSeek-V4 的 CSA 是另一个例子：每 $G$ 个 token 的 KV 压成一个 e
 
 </div>
 
-缺失字段写“未披露”，不填 1；不用某轴写 1，稠密模型的 EP 写“不适用”。Gemma 4 的原生 mesh 是 Data、Seq、Replica 三维，如 31B 的 16×16×40<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>，不能按字面改成 Megatron 的 DP/CP/TP。Llama 4 Maverick<sup class="citation"><a href="#ref-22" aria-label="参考文献 22">[22]</a></sup>、ERNIE-5.5-Flash<sup class="citation"><a href="#ref-23" aria-label="参考文献 23">[23]</a></sup>、Mistral Large 4<sup class="citation"><a href="#ref-24" aria-label="参考文献 24">[24]</a></sup> 只给了模型卡或总卡数，没有完整五轴，表中不补。
+缺失的字段写“未披露”，不要填成 1；某一轴不参与时写 1，稠密模型的 EP 写“不适用”。Gemma 4 的原生 mesh 是 Data、Seq、Replica 三维，如 31B 的 16×16×40<sup class="citation"><a href="#ref-21" aria-label="参考文献 21">[21]</a></sup>，不能按字面改成 Megatron 的 DP/CP/TP。Llama 4 Maverick<sup class="citation"><a href="#ref-22" aria-label="参考文献 22">[22]</a></sup>、ERNIE-5.5-Flash<sup class="citation"><a href="#ref-23" aria-label="参考文献 23">[23]</a></sup>、Mistral Large 4<sup class="citation"><a href="#ref-24" aria-label="参考文献 24">[24]</a></sup> 只给了模型卡或总卡数，没有完整五轴，表中不补。
 
 ### Insight
 
@@ -254,7 +254,7 @@ grouped GEMM 与通信重叠提高既定效率，不改变 $T_r$，不算负载�
 * **每个 token–expert 对只执行一次。** top-2 落在 A、C 的 token，复制后仍各做一次，不能乘副本数；24 个对守恒。
 * **成本分开看。** 重新放置只搬权重，不增加常驻副本；副本多占一份专家权重。训练每步归并副本梯度；推理副本只读，仅在权重更新或迁移时对齐版本。
 
-热点能否提前知道、持续多久、搬运能否摊销，决定选哪种。MoonEP 在 Kimi K3 的 microbatch 内决策：路由在 dispatch 前已知，可按目标 GPU 在线规划冗余专家、预取权重，让每 rank 的计算形状保持静态；反向要归并副本梯度<sup class="citation"><a href="#ref-33" aria-label="参考文献 33">[33]</a></sup>。DeepInfer 在推理侧只能靠统计：prefill 用最近 $W=100$ 步负载、每 $R=1000$ 步重排，decode 的 $W$、$R$ 为 1000、10000；prefill 在 EP4、DP4 下 `moe_lb` 为 1.074，即最慢 rank 与均值之比<sup class="citation"><a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>。
+热点能否提前发现、能持续多久，决定选重新放置还是复制。MoonEP 在 Kimi K3 的 microbatch 内决策：路由在 dispatch 前已知，可按目标 GPU 在线规划冗余专家、预取权重，让每 rank 的计算形状保持静态；反向要归并副本梯度<sup class="citation"><a href="#ref-33" aria-label="参考文献 33">[33]</a></sup>。DeepInfer 在推理侧只能靠统计：prefill 用最近 $W=100$ 步负载、每 $R=1000$ 步重排，decode 的 $W$、$R$ 为 1000、10000；prefill 在 EP4、DP4 下 `moe_lb` 为 1.074，即最慢 rank 与均值之比<sup class="citation"><a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>。
 
 * **迁移/复制要能摊销。** 权重搬运成本须在热点持续期内收回。
 * **工程实现看版本。** DeepEP 所引固定版本支持 BF16/FP8 dispatch、BF16 combine、冗余映射、权重预取与副本 FP32 梯度归并；EP 的 RDMA 路径占用 SM，不能称所有路径 zero-SM<sup class="citation"><a href="#ref-35" aria-label="参考文献 35">[35]</a></sup>。
@@ -326,13 +326,13 @@ A2 的 $0.72=0.9\times0.8$。额外仅两位、成本相同、基础位置另计
 * **要扣成本。** 低概率后缀占容量，整块草稿成本不退；还需校准、变长执行，无成本曲线时回退验证完整草稿<sup class="citation"><a href="#ref-41" aria-label="参考文献 41">[41]</a></sup>。
 * **负载定收益。** 官方 Open-PerfectBlend、EP64/DP64 估算，相对固定 5 草稿，60 seq/rank 为 +5.4%，16 seq/rank 为 −1.5%<sup class="citation"><a href="#ref-34" aria-label="参考文献 34">[34]</a></sup>；公开版是限定模型/硬件的 offline 核心<sup class="citation"><a href="#ref-41" aria-label="参考文献 41">[41]</a></sup>。
 
-这里分未来 token 预算；下一节复用历史 KV、选 worker，都不是 MoE 专家均衡。
+推测解码分配的是未来 token 的预算；下一节复用历史 KV、选 worker，都不是 MoE 专家均衡。
 
 ### Prefix Reuse and Request Routing
 
 SGLang 面向多次调用组成的语言模型程序；agent、多轮聊天、few-shot 和 RAG 都有前缀复用机会，不只适用于 agent<sup class="citation"><a href="#ref-42" aria-label="参考文献 42">[42]</a></sup>。例如下一轮对话继续携带系统提示与历史，工具结果又追加在末尾。相同模型的相同 token 前缀不必重新 prefill，新后缀与 decode 仍要计算。
 
-**单 worker：复用什么。** RadixAttention 用前缀树保存跨请求的 KV，匹配已有前缀、复用对应 KV，只计算分叉后的新部分<sup class="citation"><a href="#ref-42" aria-label="参考文献 42">[42]</a></sup>。它解决本地重复计算，不决定请求送往哪台 worker。
+**单 worker：复用什么。** RadixAttention 用前缀树保存跨请求的 KV，匹配已有前缀、复用对应 KV，只计算分叉后的新部分<sup class="citation"><a href="#ref-42" aria-label="参考文献 42">[42]</a></sup>。它只解决本地重复计算；请求该送往哪台 worker 是下一段的事。
 
 **多 worker：请求送哪。** 各 worker 缓存与排队负载不同，router 结合前缀命中与负载选落点<sup class="citation"><a href="#ref-43" aria-label="参考文献 43">[43]</a></sup>。只轮询可能错过缓存，只追最高命中又可能排满热门 worker；这里路由的是完整请求，不是 MoE 的 token。
 
@@ -460,7 +460,7 @@ W4A8 是线性层 GEMM 路径，KV4 是缓存与 attention 路径，不是同一
 
 ![Quantized Compute](assets/quantized-compute.svg)
 
-**收益分三层看。** 少读权重、低精度 GEMM 算力、KV 容量是三种资源，按负载排序。KV 位宽下降主要换容量与读取量，反量化与精度损失是成本；QServe 的对照里，朴素 KV4 直接替换在 A100 上可能更慢，优化后的 QServe 路径不同<sup class="citation"><a href="#ref-60" aria-label="参考文献 60">[60]</a></sup>。70B 的 BF16 权重约 140 GB，两张 H100 SXM 读权重下界约 20.9 ms；W4 只把 payload 除以 4，不含 metadata 与未量化层。
+**收益分三层看。** 少读权重、低精度 GEMM 的算力、KV 容量是三种不同的收益来源，按负载决定先要哪个。KV 位宽下降主要换容量与读取量，反量化与精度损失是成本；QServe 的对照里，朴素 KV4 直接替换在 A100 上可能更慢，优化后的 QServe 路径不同<sup class="citation"><a href="#ref-60" aria-label="参考文献 60">[60]</a></sup>。70B 的 BF16 权重约 140 GB，两张 H100 SXM 读权重下界约 20.9 ms；W4 只把 payload 除以 4，不含 metadata 与未量化层。
 
 ### Insight
 
@@ -535,10 +535,10 @@ W4A8 是线性层 GEMM 路径，KV4 是缓存与 attention 路径，不是同一
 
 ## Conclusion
 
-* **参数分片省显存。** 每张卡只常驻部分参数。跨卡取参数时，通信与计算重叠得越多，训练等待就越少。
-* **权重量化为 KV 缓存腾出空间。** 同一张卡可以容纳更多请求。解码能否提速，还要看少读权重省下的时间能否抵消解包开销。
-* **请求调度看有效吞吐。** 连续批处理让新请求及时补位。比较调度方案时，看同一延迟目标下每秒完成的达标请求数。
-* **异步采样减少训练端的等待。** 策略版本过旧的样本可能需要重采。衡量采样收益时，看每小时实际用于更新的样本组数。
+* **参数分片省显存。** 每张卡只常驻部分参数；跨卡取参数时，通信与计算重叠得越多，训练等待越少。
+* **权重量化为 KV 缓存腾出空间。** 同一张卡能容纳更多请求。解码提速与否，取决于少读权重省下的时间能否抵消解包开销。
+* **请求调度看有效吞吐。** 连续批处理让新请求及时补位；比较调度方案时，用同一延迟目标下每秒完成的达标请求数。
+* **异步采样减少训练端等待。** 训练端不必等整批轨迹，代价是样本可能来自旧策略，过旧的要重采。收益看每小时实际用于更新的样本组数。
 
 ## References
 

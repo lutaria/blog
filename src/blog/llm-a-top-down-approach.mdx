@@ -43,7 +43,7 @@ $$
 
 
 
-### Information-Theoretic Measures 
+### Information-Theoretic Measures
 
 式 $\eqref{eq:ce}$ 定义的 $L_{CE}$ 存在下限，由目标序列分布 $p$ 的熵（Entropy）<sup class="citation"><a href="#ref-3" aria-label="参考文献 3">[3]</a></sup>决定：
 $$
@@ -71,7 +71,7 @@ InstructGPT 在强化学习阶段用 KL 惩罚限制当前策略偏离监督微�
 
 ### Common Design Choices
 
-原版 transformer 存在部分过时设计，针对它们的迭代方向基本收敛，结果被大部分主流 LLM 采用。本小结简要总结这些设计变化，如无特殊说明，后续小节默认这些设计变化都是启用状态。
+原版 Transformer 有些设计已经过时，替代方案的迭代方向基本收敛，主流 LLM 大多采用。本小节总结这些设计变化；如无特殊说明，后续小节默认它们已启用。
 
 #### Decoder-Only Transformer Blocks
 
@@ -114,7 +114,7 @@ $$
 =q_m^\mathsf{T}R(n-m)k_n.
 $$
 
-* **翻译对照。** 在 RoFormer 的 WMT14 英译德实验中，BLEU 从 Transformer baseline 的 27.3 升至 27.5<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>。
+* **翻译对照。** 在 RoFormer 的 WMT14 英译德实验中，BLEU 从 Transformer 基线的 27.3 升到 27.5<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>。
 
 #### SwiGLU
 
@@ -155,7 +155,7 @@ $$
 
 ### Attention Operation
 
-全量注意力（Full Attention，FA）让每个位置读取整个因果（Causal）前缀。固定模型宽度时，处理长度为 $T$ 的序列，注意力的主要计算量与 $T^2$ 成正比；解码时，键值缓存（Key–Value Cache，KV 缓存）随序列长度线性增长。FA OP 是计算、内存资源消耗最大的两个 OP 之一，因此在 FA 自身存在检索限制的现状下，还是有大量针对 FA 的工程优化引入新的近似误差来做 trade-off 以节省资源。
+全量注意力（Full Attention，FA）让每个位置读取整个因果（Causal）前缀。固定模型宽度时，处理长度为 $T$ 的序列，注意力的主要计算量与 $T^2$ 成正比；解码时，键值缓存（Key–Value Cache，KV 缓存）随序列长度线性增长。FA 是计算与内存开销最大的两个 OP 之一，而它本身又受检索限制，所以工程上有大量优化通过引入近似误差来换资源。
 
 #### Limitation of Retrieval
 
@@ -234,9 +234,7 @@ $$
 
 </div>
 
-**表注：** GQA 与 MLA 分别来自 dense 7B 与 large MoE 两组实验，各自与自己的 MHA 基线比较，不能横向比较分数。
-
-* **读表结论：** GQA 的缓存随 KV 组数下降，MMLU 却比基线低 4.0 个百分点；MLA 的缓存只随潜维度与 RoPE 维度增长，MMLU 略升 1.5 个百分点。
+**表注：** GQA 与 MLA 分别来自 dense 7B 与 large MoE 两组实验，各自与自己的 MHA 基线比较，不能横向比较分数。GQA 的缓存随 KV 组数下降，MMLU 却比基线低 4.0 个百分点；MLA 的缓存只随潜维度与 RoPE 维度增长，MMLU 略升 1.5 个百分点。
 
 
 
@@ -436,7 +434,7 @@ D_{\mathrm{opt}}\propto C^{\alpha/(\alpha+\beta)}.
 $$
 
 * **模型和数据要一起放大。** 两个指数接近时，最优的 $N$ 和 $D$ 都约随 $\sqrt C$ 增长。按这一近似，算力增加到 4 倍，模型和 token 数各增加到约 2 倍<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
-* **Chinchilla 的配置约为 $D=20N$。** 论文用 1.4T token 训练 70B 参数的模型，约合每个参数 20 个 token。这是原论文在该预算下选用的配比。相比算力相近的 280B Gopher，Chinchilla 用了约 4 倍的训练 token，在 The Pile 各评测子集上的每字节损失都更低<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
+* **Chinchilla 的配置约为 $D=20N$。** 论文用 1.4T token 训练 70B 参数的模型，约合每个参数 20 个 token，也是原论文在该预算下选定的配比。相比算力相近的 280B Gopher，Chinchilla 用了约 4 倍的训练 token，在 The Pile 各评测子集上的每字节损失都更低<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
 * **最优配置下的损失也服从幂律。** 把最优的 $N$ 和 $D$ 代回损失式，可得最小损失与下限的差距 $L_{\mathrm{opt}}-E\propto C^{-\alpha\beta/(\alpha+\beta)}$<sup class="citation"><a href="#ref-66" aria-label="参考文献 66">[66]</a></sup>。
 * **最优配比取决于实验设定。** Kaplan 的早期拟合把更多新增算力分给模型规模。后续复现调整输出层的 FLOPs 口径、warmup 长度和各规模的优化超参数后，得到了接近 Chinchilla 的结果<sup class="citation"><a href="#ref-65" aria-label="参考文献 65">[65]</a>, <a href="#ref-67" aria-label="参考文献 67">[67]</a></sup>。
 

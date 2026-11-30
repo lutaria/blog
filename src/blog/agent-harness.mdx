@@ -18,15 +18,15 @@ import agentModelWorkflow from '../../shared/agent-model-workflow.svg?url';
 import agentPluginEvents from '../../shared/agent-plugin-events.svg?url';
 
 ## TL;DR
-智能体（Agent）领域中一个已经收敛的结论是 agent = 大语言模型（Large Language Model，LLM）+ harness，其中两者分工的边界可以简述为：
+智能体（Agent）领域有一个已经收敛的结论：agent = 大语言模型（Large Language Model，LLM）+ harness。两者分工如下：
 
 - LLM 处理无法固化为具体可编码规则（Rule），必须依赖推理（Reason）的工作。
 - Harness 提供确定性的交互环境，包括工具、agent-loop、上下文（Context）管理、子任务（Sub-task）管理、会话（Session）管理等。
 
-本文只涉及 harness 有关的工程设计问题，主要由两部分组成：
+本文只讨论 harness 相关的工程设计，分为两部分：
 
-- 设计空间，以及其中核心组件的现状。旨在形成 harness 开发的方法论。
-- 其中没有收敛、但有较明确研究或工程迭代方向的问题。旨在预测未来迭代方向及存在的机会。
+- 设计空间，以及其中核心组件的现状，目的是形成 harness 开发的方法论。
+- 其中没有收敛、但有较明确研究或工程迭代方向的问题，用来预判后续迭代方向与机会。
 
 本文关注高层设计对象、职责边界与设计取舍，不展开具体实现。对于设计空间较小、已有成熟使用方式的实践，如 skills 与文档组织中的渐进式披露，方便远程工具调用的模型上下文协议（Model Context Protocol，MCP），仅在必要时作为例子，不单独展开。
 
@@ -58,7 +58,7 @@ loop:
 - **异步处理**：耗时工具在后台运行，agent 先获得“运行中”状态，继续处理不依赖该结果的工作；结果就绪后，再带入后续模型调用。较新版本的 agent 一般都支持异步追加任务要求。
 
 ### 1.3 Tools
-Tools 主要为 harness 提供给 LLM 调用的确定性工具（排除 tools 为另一个调用 LLM 的工具）集合，它定义了 agent 的动作空间。典型的 tools 设计场景包括不限于：
+Tools 是 harness 提供给 LLM 调用的确定性工具集合，定义了 agent 的动作空间；本身会调用 LLM 的工具不在其列。常见的 tools 设计包括：
 
 - 极简风格，以少量通用工具组成动作空间，例如 mini-swe-agent 仅使用 bash<sup class="citation"><a href="#ref-1" aria-label="参考文献 1">[1]</a></sup>，Pi 默认提供 bash、read、edit、write 四个工具<sup class="citation"><a href="#ref-2" aria-label="参考文献 2">[2]</a></sup>。
 - 通用工具与专用工具配合，在 shell、文件读写之外提供搜索、Web 访问等接口，并支持扩展外部服务，例如 Codex、Claude Code 和 deepseek-harness。<sup class="citation"><a href="#ref-3" aria-label="参考文献 3">[3]</a>, <a href="#ref-4" aria-label="参考文献 4">[4]</a>, <a href="#ref-5" aria-label="参考文献 5">[5]</a></sup>
@@ -68,12 +68,12 @@ Tools 主要为 harness 提供给 LLM 调用的确定性工具（排除 tools �
 
 <SvgDiagram src={agentContextWindow} caption="Context components & budget" height={960} />
 
-常见 context window 的大小是 1M，由于该限制与模型结构 & 训练有关，接近或超过该窗口大小的会话会大幅降低模型能力。
+常见 context window 为 1M。这个上限与模型结构 & 训练有关；会话接近或超过它时，模型能力会大幅降低。
 
 ### 1.5 Sub-tasks
-在 agent 语境下 sub-tasks 需求的产生主要是如下限制导致的：
+在 agent 语境下，拆 sub-task 的需求主要来自两个限制：
 - Context window 限制了模型能够处理工作的复杂度上限，超过该上限的任务预期无法完成。
-- LLM 在做 next-token-pred 的过程中，根据概率采样下一个 token 存在随机性且不可逆，在思维链（Chain-of-Thought，CoT）不足以应对该问题时存在搜索到错误路径的可能。Executor-reviewer 模型、多数投票（majority vote）等测试时扩展（test-time scaling）方法有助于兜底该问题。
+- LLM 逐个预测 next token，按概率采样，过程有随机性且不可逆；思维链（Chain-of-Thought，CoT）不足以应对的问题，可能因此走进错误路径。Executor-reviewer 模型、多数投票（majority vote）等测试时扩展（test-time scaling）方法有助于兜底该问题。
 
 当前处理 sub-tasks 的方法有几类：
 
@@ -81,7 +81,7 @@ Tools 主要为 harness 提供给 LLM 调用的确定性工具（排除 tools �
 - harness 内部实现 sub-agent tool，主 agent 的模型可以选择启动任意多个 sub-agent，并只消费他们最终返回的结果。<sup class="citation"><a href="#ref-8" aria-label="参考文献 8">[8]</a></sup>
 - 在 harness 上层重新做一层多 agent 调度，并用类似的方式隔离彼此的 context。<sup class="citation"><a href="#ref-9" aria-label="参考文献 9">[9]</a></sup>
 
-这几类做法没有本质区别，最终会收敛到产品化的进度最快的产品中。
+这几类做法没有本质区别，最后都会收敛到产品化最快的产品里。
 
 ### 1.6 Session
 
@@ -93,9 +93,9 @@ Tools 主要为 harness 提供给 LLM 调用的确定性工具（排除 tools �
 
 
 ## 2. Context Management
-[1.4](#14-context) 与 [1.5](#15-sub-tasks) 小节已经说明了 context 是有限的资源。进一步，LangWatch 对作者个人 Claude Code 使用记录的分析，在其编码场景与成本模型下建议于 250k–450k tokens 之间压缩，低于其使用的 1M 窗口上限；这提示，兼顾成本与任务连续性的实用 context 预算可能小于厂商标称容量。<sup class="citation"><a href="#ref-10" aria-label="参考文献 10">[10]</a></sup>
+[1.4](#14-context) 与 [1.5](#15-sub-tasks) 小节已经说明 context 是有限资源。LangWatch 分析了作者个人的 Claude Code 使用记录，在其编码场景与成本模型下建议在 250k–450k tokens 之间压缩，低于所用的 1M 窗口上限。照此看，兼顾成本与任务连续性的实用预算可能小于厂商标称容量。<sup class="citation"><a href="#ref-10" aria-label="参考文献 10">[10]</a></sup>
 
-如何利用 context 会影响 agent 的能力，是一个核心的设计对象。当前各家 harness 在 context engineering 领域依然处于迭代中。
+context 怎么用，直接影响 agent 的能力，是设计 harness 时的主要问题。各家在 context engineering 上还在迭代。
 
 ### 2.1 Designing for Limited Context
 
@@ -144,11 +144,11 @@ Prompt caching 可以降低重复输入的费用，但不会减少这些输入�
 
 对于工作量或搜索空间较大的任务，可以进一步拆分任务，让不同执行分别维护局部 context，通过必要的交接与结果汇总推进整体目标。例如：
 
-- **长文献翻译**：按章节完成识别与翻译，再统一校验全文的术语一致性。
+- **长文档翻译**：按章节完成识别与翻译，再统一校验全文的术语一致性。
 - **Auto-research**：围绕研究目标反复提出假设、运行实验与分析结果，将每轮实验作为子任务，通过实验记录衔接后续探索。
 - **Feature-dev**：在一个大型代码库中进行架构调整，设计 research、design、plan、implementation 等环节。
 
-本节沿用 [1.5](#15-sub-tasks) 的三类方式，比较逐轮启动 agent、主 agent 委派 sub-agent，以及上层多 agent 调度，关注任务怎样拆分、交接与汇总。
+本节沿用 [1.5](#15-sub-tasks) 的三类方式，比较它们的拆分、交接与汇总。
 
 这些方式也可以按 workflow 组织，预先约定阶段、交付物与验收条件。<sup class="citation"><a href="#ref-19" aria-label="参考文献 19">[19]</a></sup> 各阶段可由主 agent 委派 sub-agent 完成，也可由团队中的不同角色接续执行。
 
@@ -210,7 +210,7 @@ Router 可以把架构讨论交给 Worker 继续处理，具体推理由 Worker 
 - **Coordinator Responsibilities**：分别定义路由、规划、技术决策与验收职责，再决定协调者需要掌握哪些信息。Lead 的参与深度需要结合任务评估。
 - **Adaptive Orchestration**：将任务划分、参与者、执行顺序与停止条件作为可优化的策略，通过执行反馈调整，并同时衡量质量、成本与端到端耗时。
 
-下表按对上述设计问题的直接支撑程度排序，保留协作收益、协调职责与编排优化的代表性工作：
+下表按对上述设计问题的直接支撑程度排序，只收协作收益、协调职责与编排优化的代表性工作：
 
 <div class="table-scroll" role="region" aria-label="任务拆分与多 agent 编排研究对照" tabIndex={0}>
 
@@ -303,7 +303,7 @@ Harness 的核心设计问题，是在有限 context 与执行预算下，组织
 
 - **信息管理**：按任务选择保留、压缩与取回的内容，并评估信息损失的影响。见 [2.3](#23-insights)。
 - **任务组织**：明确任务边界、协调职责与交接方式，结合收益与开销选择编排策略。见 [3.4](#34-insights)。
-- **持续执行与组合**：将目标延续、流程编排与插件组合配合使用，同时明确恢复、预算与协作边界。见[第 4 节](#4-emerging-harness-patterns)。
+- **持续执行与组合**：将目标延续、流程编排与插件组合配合使用，同时明确恢复、预算与协作边界。见 [第 4 节](#4-emerging-harness-patterns)。
 
 具体取舍应由任务需求与评估结果决定，并同时衡量质量、成本、耗时与可靠性。
 
