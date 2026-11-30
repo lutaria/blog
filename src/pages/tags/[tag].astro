@@ -26,12 +26,11 @@ const { tag } = Astro.params;
   <div class="wrap">
     <section class="tag-page">
       <a class="article-back" href={url('#articles')}>All articles</a>
-      <h1 class="page-title">Tag: {tag}</h1>
-      <div class="section-heading">
-        <h2 class="visually-hidden">Articles</h2>
+      <div class="tag-header">
+        <h1 class="page-title">Tag: {tag}</h1>
         <p class="count">{articleCount(entries.length)}</p>
       </div>
-      <ul class="article-list">
+      <ul class="article-list" aria-label={`Articles tagged ${tag}`}>
         {entries.map((post) => <ArticleRow post={post} />)}
       </ul>
     </section>

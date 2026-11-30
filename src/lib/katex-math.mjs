@@ -31,11 +31,15 @@ function collectLabels(root) {
 }
 
 function render(value, displayMode) {
-  return katex.renderToString(value, {
-    displayMode,
-    throwOnError: true,
-    strict: false,
-  });
+  return katex
+    .renderToString(value, {
+      displayMode,
+      throwOnError: true,
+      strict: false,
+    })
+    // Pagefind reads both the visual HTML and the MathML annotation, so a
+    // formula would otherwise show up twice as raw LaTeX in search excerpts.
+    .replace(/^<span class="katex(-display)?"/, '<span class="katex$1" data-pagefind-ignore');
 }
 
 export default {

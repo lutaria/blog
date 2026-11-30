@@ -17,3 +17,66 @@ const { nodes, nested = false } = Astro.props;
     </li>
   ))}
 </ol>
+
+<script>
+  // Highlight the section currently being read in both TOC renderings. The
+  // "reading line" sits a third of the way down the viewport, so a heading is
+  // active once its text reaches that line rather than the very top.
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.toc-desktop a[href^="#"], .toc-mobile a[href^="#"]'),
+  );
+  const prose = document.querySelector<HTMLElement>('.article-col .prose');
+
+  if (links.length > 0 && prose) {
+    const slugOf = (link: HTMLAnchorElement) => decodeURIComponent(link.hash.slice(1));
+    const headings = Array.from(
+      prose.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'),
+    );
+    // Each article renders the TOC twice (mobile <details> and desktop aside),
+    // so every heading can own more than one link.
+    const sections = headings
+      .map((heading) => ({
+        id: heading.id,
+        links: links.filter((link) => slugOf(link) === heading.id),
+      }))
+      .filter((section) => section.links.length > 0);
+
+    let activeId = '';
+    const setActive = (id: string) => {
+      if (id === activeId) return;
+      activeId = id;
+      for (const section of sections) {
+        for (const link of section.links) {
+          if (section.id === id) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    const update = () => {
+      const line = window.scrollY + window.innerHeight * 0.33;
+      let current = '';
+      for (const section of sections) {
+        const heading = document.getElementById(section.id);
+        if (!heading) continue;
+        if (heading.getBoundingClientRect().top + window.scrollY <= line) current = section.id;
+        else break;
+      }
+      setActive(current);
+    };
+
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+</script>

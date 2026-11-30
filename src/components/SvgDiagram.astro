@@ -28,13 +28,16 @@ const openLabel = lang.startsWith('zh')
   .svg-diagram {
     min-width: 0;
     max-width: 100%;
-    text-align: center;
+    text-align: left;
   }
 
   .svg-link {
     display: block;
     max-width: 960px;
     margin-inline: auto;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--card);
   }
 
   .svg-diagram .svg-link img {
