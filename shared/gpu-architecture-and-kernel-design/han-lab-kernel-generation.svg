@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1008" viewBox="0 0 700 1008" role="img" aria-labelledby="han-lab-kernel-generation-title han-lab-kernel-generation-desc">
+  <title id="han-lab-kernel-generation-title">HAN Lab Kernel Mafia’s FlashInfer Workflow</title>
+  <desc id="han-lab-kernel-generation-desc">An engineer, Claude and Codex use the target operator, PyTorch reference, workloads and upstream designs from KernelWiki to set a plan and acceptance criteria. Claude writes and revises candidates using Nsight Compute profiles from B200 hardware, where candidates are tested for correctness and timed. Codex independently reviews the code and evidence, returns failures for revision, and passes accepted candidates to benchmarking across target shapes. The GDN prefill dispatcher uses a custom CUDA kernel at up to 64 packed tokens across the batch and fused gate preparation followed by CuTe DSL above 64.</desc>
+  <defs>
+    <marker id="han-lab-forward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L9 5 0 10Z" fill="#2f5d78"/>
+    </marker>
+    <marker id="han-lab-profile" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5 1 9" fill="none" stroke="#2f5d78" stroke-width="1.6"/>
+    </marker>
+    <marker id="han-lab-rework" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5 1 9" fill="none" stroke="#a8452b" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="700" height="1008" fill="#fff"/>
+
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="45" font-size="32" font-weight="600">HAN Lab Kernel Mafia</text>
+    <text x="20" y="74" font-size="22" fill="#5b6167">FlashInfer · MLSys 2026 Full-Agent track</text>
+    <path d="M20 88H680" stroke="#c3c8ce"/>
+
+    <!-- Forward handoffs and independent feedback paths -->
+    <g fill="none" stroke="#2f5d78" stroke-width="2" marker-end="url(#han-lab-forward)">
+      <path d="M180 220V244"/>
+      <path d="M520 220V244"/>
+      <path d="M350 320V384"/>
+      <path d="M350 450V476"/>
+      <path d="M350 552V578"/>
+      <path d="M350 654V718"/>
+      <path d="M350 790V816"/>
+      <path d="M180 890V916"/>
+      <path d="M520 890V916"/>
+    </g>
+    <path d="M588 510H600Q608 510 608 502V432Q608 424 600 424H588" fill="none" stroke="#2f5d78" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#han-lab-profile)"/>
+    <path d="M112 614H92Q84 614 84 606V432Q84 424 92 424H112" fill="none" stroke="#a8452b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#han-lab-rework)"/>
+
+    <g font-size="25" font-weight="600">
+      <text x="20" y="116">Research &amp; plan</text>
+      <text x="20" y="363">Implement &amp; verify</text>
+      <text x="20" y="697">Tune by shape</text>
+    </g>
+
+    <g id="han-lab-research">
+      <g fill="#f4f6f7" stroke="#c3c8ce">
+        <rect x="20" y="128" width="320" height="92" rx="4"/>
+        <rect x="360" y="128" width="320" height="92" rx="4"/>
+      </g>
+      <rect x="100" y="244" width="500" height="76" rx="4" fill="#e9f1f5" stroke="#2f5d78" stroke-width="1.4"/>
+      <g text-anchor="middle">
+        <g font-size="24" font-weight="600">
+          <text x="180" y="157">Contest task</text>
+          <text x="520" y="157">KernelWiki</text>
+          <text x="350" y="274">Set plan &amp; acceptance criteria</text>
+        </g>
+        <g font-size="22" fill="#5b6167">
+          <text x="180" y="183">Operator · target workloads</text>
+          <text x="180" y="207">PyTorch reference</text>
+          <text x="520" y="183">Upstream kernel designs</text>
+          <text x="350" y="302">Engineer · Claude · Codex</text>
+        </g>
+      </g>
+    </g>
+
+    <g id="han-lab-iteration">
+      <rect x="112" y="384" width="476" height="66" rx="4" fill="#f4f6f7" stroke="#c3c8ce"/>
+      <rect x="112" y="476" width="476" height="76" rx="4" fill="#e9f1f5" stroke="#2f5d78" stroke-width="1.4"/>
+      <rect x="112" y="578" width="476" height="76" rx="4" fill="#faf0ec" stroke="#a8452b" stroke-width="1.4"/>
+      <g text-anchor="middle">
+        <g font-size="24" font-weight="600">
+          <text x="350" y="411">Claude</text>
+          <text x="350" y="506" fill="#234b64">B200 hardware</text>
+          <text x="350" y="608" fill="#913c26">Codex · independent review</text>
+        </g>
+        <g font-size="22">
+          <text x="350" y="436">Write or revise the candidate</text>
+          <text x="350" y="535">Check correctness · time · find hotspots</text>
+          <text x="350" y="637">Review code, test results &amp; timings</text>
+        </g>
+      </g>
+      <g font-size="20" font-weight="600">
+        <text x="618" y="463" fill="#2f5d78"><tspan x="618">NCU</tspan><tspan x="618" dy="23">profile</tspan></text>
+        <text x="74" y="521" text-anchor="end" fill="#a8452b">Fail</text>
+        <text x="364" y="695" fill="#2f5d78">Pass</text>
+      </g>
+    </g>
+
+    <g id="han-lab-tuning">
+      <rect x="112" y="718" width="476" height="72" rx="4" fill="#f4f6f7" stroke="#c3c8ce"/>
+      <rect x="112" y="816" width="476" height="74" rx="4" fill="#2f5d78"/>
+      <g fill="#e9f1f5" stroke="#2f5d78" stroke-width="1.4">
+        <rect x="20" y="916" width="320" height="72" rx="4"/>
+        <rect x="360" y="916" width="320" height="72" rx="4"/>
+      </g>
+      <g text-anchor="middle">
+        <g font-size="24" font-weight="600">
+          <text x="350" y="747">Benchmark accepted candidates</text>
+          <text x="350" y="846" fill="#fff">GDN prefill dispatcher</text>
+          <text x="180" y="946" fill="#234b64">T ≤ 64</text>
+          <text x="520" y="946" fill="#234b64">T &gt; 64</text>
+        </g>
+        <g font-size="22">
+          <text x="350" y="774" fill="#5b6167">Across representative target shapes</text>
+          <text x="350" y="874" fill="#fff">T = total packed tokens in the batch</text>
+          <text x="180" y="974">Custom CUDA kernel</text>
+          <text x="520" y="974">Fused gates + CuTe DSL</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

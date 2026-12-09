@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="940" viewBox="0 0 700 940" role="img" aria-labelledby="flashattention-4-backward-title flashattention-4-backward-desc" id="flashattention-4-backward-root">
+  <title id="flashattention-4-backward-title">FlashAttention-4 Backward on B200</title>
+  <desc id="flashattention-4-backward-desc">With twice Hopper's MMA throughput and unchanged shared-memory read bandwidth, B200's BF16 backward roofline puts shared memory 30% above the MMA cycle floor in 1-CTA mode and 5% above it in 2-CTA mode, where exchanging two dS half-tiles lets the paired tiled matrix multiply sum both KV contributions before one global atomic add per dQ element for the pair, with the fixed attention scale omitted from the diagram.</desc>
+
+  <defs>
+    <marker id="flashattention-4-backward-swap-kv0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#2f5d78"/>
+    </marker>
+    <marker id="flashattention-4-backward-swap-kv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#a8452b"/>
+    </marker>
+    <marker id="flashattention-4-backward-next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#5b6167"/>
+    </marker>
+  </defs>
+
+  <rect width="700" height="940" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="26" font-size="12" letter-spacing="1.2" fill="#5b6167">BLACKWELL · BF16 ATTENTION BACKWARD</text>
+    <path d="M20 35H680" stroke="#c3c8ce"/>
+    <text x="20" y="67" font-size="26" font-weight="600">FlashAttention-4 Backward on B200</text>
+    <text x="20" y="95" font-size="17" fill="#5b6167">B200 vs. H100 per SM · 2× MMA throughput · same SMEM read bandwidth</text>
+
+    <!-- All bars use 0.12 px per modeled cycle and share a zero at x=152. -->
+    <text x="20" y="132" font-size="18" font-weight="600">Where shared memory limits the backward pass</text>
+    <text x="152" y="157" font-size="15" fill="#5b6167">Modeled cycles per SM</text>
+    <text x="680" y="157" text-anchor="end" font-size="15" fill="#5b6167">Over MMA</text>
+    <g font-size="16" font-weight="600">
+      <text x="20" y="185">MMA (both)</text>
+      <text x="20" y="221">1-CTA SMEM</text>
+      <text x="20" y="257">2-CTA SMEM</text>
+    </g>
+    <rect x="152" y="167" width="307.2" height="24" fill="#2f5d78"/>
+    <path d="M152 203H459.2V227H152Z M152 239H459.2V263H152Z" fill="#e2e4e7"/>
+    <path d="M459.2 203H551.36V227H459.2Z M459.2 239H474.56V263H459.2Z" fill="#a8452b"/>
+    <path d="M459.2 164V266" fill="none" stroke="#5b6167" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <g font-size="16" font-weight="600">
+      <text x="469" y="185">2,560</text>
+      <text x="561" y="221">3,328</text>
+      <text x="485" y="257">2,688</text>
+      <g fill="#943d25" text-anchor="end">
+        <text x="680" y="221">+30%</text>
+        <text x="680" y="257">+5%</text>
+      </g>
+    </g>
+    <text x="20" y="289" font-size="16" font-weight="600">SMEM cycles</text>
+    <text x="144" y="289" font-size="16">−512 MMA reads · −512 dQ staging · +384 DSMEM exchange</text>
+    <text x="20" y="312" font-size="15" fill="#5b6167">Roofline lower bounds for equal work per SM (Table 3).</text>
+
+    <path d="M20 332H680" stroke="#c3c8ce"/>
+    <text x="20" y="364" font-size="22" font-weight="600">Repacking dS for the dQ matrix multiply</text>
+    <text x="20" y="390" font-size="17" fill="#5b6167">One tile of 128 query rows and two KV blocks of 128 tokens each</text>
+
+    <!-- Outgoing paths leave exactly the two colored fragments that move.
+         The white interruption leaves a bridge at their single crossing. -->
+    <path d="M568 469H608Q616 469 616 477V590Q616 598 608 598H288Q280 598 280 606V635"
+          fill="none" stroke="#a8452b" stroke-width="2.4" marker-end="url(#flashattention-4-backward-swap-kv1)"/>
+    <path d="M430 590V607" fill="none" stroke="#fff" stroke-width="8"/>
+    <path d="M234 532V564Q234 572 242 572H422Q430 572 430 580V635"
+          fill="none" stroke="#2f5d78" stroke-width="2.4" marker-end="url(#flashattention-4-backward-swap-kv0)"/>
+    <g fill="none" stroke="#5b6167" stroke-width="1.5" marker-end="url(#flashattention-4-backward-next)">
+      <path d="M186 696V714"/><path d="M514 696V714"/>
+      <path d="M186 773V798"/><path d="M514 773V798"/>
+    </g>
+
+    <!-- Two local 128 × 128 dS tiles, drawn as a column-wise partition. -->
+    <g text-anchor="middle">
+      <text x="234" y="421" font-size="18" font-weight="600">CTA 0 · KV block 0</text>
+      <text x="466" y="421" font-size="18" font-weight="600">CTA 1 · KV block 1</text>
+      <text x="234" y="441" font-size="15" fill="#5b6167">dS [128 × 128]</text>
+      <text x="466" y="441" font-size="15" fill="#5b6167">dS [128 × 128]</text>
+    </g>
+    <g text-anchor="end" font-size="16" fill="#5b6167">
+      <text x="119" y="475">Rows 0–63</text>
+      <text x="119" y="517">Rows 64–127</text>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="132" y="448" width="204" height="42" fill="#f5f9fb" stroke="#2f5d78"/>
+      <rect x="364" y="490" width="204" height="42" fill="#fdf8f5" stroke="#a8452b"/>
+    </g>
+    <g stroke-width="2">
+      <rect x="132" y="490" width="204" height="42" fill="#d9eaf3" stroke="#2f5d78"/>
+      <rect x="364" y="448" width="204" height="42" fill="#f6e3d9" stroke="#a8452b"/>
+    </g>
+    <g text-anchor="middle" font-size="16">
+      <text x="234" y="475" fill="#2f5d78">Keep top half</text>
+      <text x="234" y="517" font-weight="600" fill="#2f5d78">Send to CTA 1</text>
+      <text x="466" y="475" font-weight="600" fill="#943d25">Send to CTA 0</text>
+      <text x="466" y="517" fill="#943d25">Keep bottom half</text>
+    </g>
+    <text x="20" y="568" font-size="18" font-weight="600">DSMEM exchange</text>
+    <text x="20" y="591" font-size="16" fill="#5b6167">64 × 128 each way</text>
+
+    <!-- After the exchange each CTA owns a disjoint set of Q rows, with both KV blocks. -->
+    <g stroke-width="1.5">
+      <rect x="40" y="636" width="146" height="30" fill="#f5f9fb" stroke="#2f5d78"/>
+      <rect x="514" y="636" width="146" height="30" fill="#fdf8f5" stroke="#a8452b"/>
+    </g>
+    <g stroke-width="2">
+      <rect x="186" y="636" width="146" height="30" fill="#f6e3d9" stroke="#a8452b"/>
+      <rect x="368" y="636" width="146" height="30" fill="#d9eaf3" stroke="#2f5d78"/>
+    </g>
+    <g text-anchor="middle" font-size="16">
+      <text x="113" y="657" fill="#2f5d78">KV 0</text>
+      <text x="259" y="657" fill="#943d25">KV 1</text>
+      <text x="441" y="657" fill="#2f5d78">KV 0</text>
+      <text x="587" y="657" fill="#943d25">KV 1</text>
+      <text x="186" y="688" font-weight="600">CTA 0 · top dS [64 × 256]</text>
+      <text x="514" y="688" font-weight="600">CTA 1 · bottom dS [64 × 256]</text>
+    </g>
+
+    <rect x="40" y="715" width="620" height="58" rx="4" fill="#f6f8f9" stroke="#87919a" stroke-width="1.25"/>
+    <g text-anchor="middle">
+      <text x="350" y="739" font-size="18" font-weight="600">2-CTA tiled MMA · each dS slice × K [256 × 128]</text>
+      <text x="350" y="760" font-size="16" fill="#5b6167">One reduction across both KV blocks, with 1/√d scaling omitted.</text>
+    </g>
+
+    <g fill="#f6f8f9" stroke="#87919a" stroke-width="1.25">
+      <rect x="113" y="800" width="146" height="48"/>
+      <rect x="441" y="800" width="146" height="48"/>
+    </g>
+    <g text-anchor="middle" font-size="17" font-weight="600">
+      <text x="186" y="819">Top dQ</text>
+      <text x="514" y="819">Bottom dQ</text>
+      <g font-size="15" font-weight="400" fill="#5b6167">
+        <text x="186" y="840">64 × 128</text>
+        <text x="514" y="840">64 × 128</text>
+      </g>
+    </g>
+
+    <path d="M20 864H680" stroke="#c3c8ce"/>
+    <text x="20" y="890" font-size="18" font-weight="600">2 → 1 global atomic adds per dQ element for this KV pair</text>
+    <text x="20" y="914" font-size="16" fill="#5b6167">Other KV pairs still accumulate into the same dQ tile in global memory.</text>
+  </g>
+</svg>

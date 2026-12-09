@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="664" viewBox="0 0 700 664" role="img" aria-labelledby="flashattention-1-title flashattention-1-desc">
+  <title id="flashattention-1-title">FlashAttention-1 Forward Data Flow</title>
+  <desc id="flashattention-1-desc">Algorithm 1 keeps one key and value tile pair on chip while visiting every query tile in order, loading the query and its previous normalized output and softmax statistics from HBM and writing back the updated state after each visit, while the temporary score and unnormalized weight tiles stay on chip.</desc>
+  <defs>
+    <marker id="flashattention-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#2f5d78" stroke-width="1.6"/>
+    </marker>
+    <marker id="flashattention-1-write-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="700" height="664" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="38" font-size="28" font-weight="600">FlashAttention-1 Forward Data Flow</text>
+    <text x="20" y="66" font-size="18" fill="#5b6167">Dense attention · Algorithm 1</text>
+    <path d="M20 82H680" stroke="#c3c8ce"/>
+
+    <g id="flashattention-1-loop-order">
+      <text x="20" y="114" font-size="21" font-weight="600">Tile visit order</text>
+      <text x="120" y="148" font-size="18" font-weight="600" fill="#2f5d78">Outer loop · K/V pairs</text>
+      <text x="22" y="205" font-size="17" font-weight="600" fill="#2f5d78">Inner</text>
+      <text x="22" y="225" font-size="17" font-weight="600" fill="#2f5d78">loop</text>
+      <path d="M66 214V293" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#flashattention-1-arrow)"/>
+      <text x="138" y="180" text-anchor="middle" font-size="18" font-weight="600">K₀, V₀</text>
+      <text x="216" y="180" text-anchor="middle" font-size="18" font-weight="600">K₁, V₁</text>
+      <path d="M170 174H184" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#flashattention-1-arrow)"/>
+      <g font-size="18" text-anchor="end">
+        <text x="99" y="219">Q₀</text>
+        <text x="99" y="258">Q₁</text>
+        <text x="99" y="297">Q₂</text>
+      </g>
+      <g stroke="#c6dce9" fill="#edf4f8">
+        <rect x="108" y="193" width="60" height="38"/>
+        <rect x="186" y="193" width="60" height="38"/>
+        <rect x="108" y="232" width="60" height="38"/>
+        <rect x="186" y="232" width="60" height="38"/>
+        <rect x="108" y="271" width="60" height="38"/>
+        <rect x="186" y="271" width="60" height="38"/>
+      </g>
+      <g text-anchor="middle" font-size="18" font-weight="600" fill="#234b64">
+        <text x="138" y="219">1</text><text x="216" y="219">4</text>
+        <text x="138" y="258">2</text><text x="216" y="258">5</text>
+        <text x="138" y="297">3</text><text x="216" y="297">6</text>
+      </g>
+      <path d="M269 193V309" stroke="#e2e4e7"/>
+      <text x="292" y="219" font-size="21" font-weight="600">Keep one K/V pair on chip.</text>
+      <text x="292" y="249" font-size="19">Scan all Q tiles, then load the next pair.</text>
+      <text x="292" y="278" font-size="19">For K₁, V₁, reload Q₀ and the state</text>
+      <text x="292" y="302" font-size="19">saved on its first visit.</text>
+    </g>
+
+    <path d="M20 333H680" stroke="#c3c8ce"/>
+    <text x="20" y="364" font-size="21" font-weight="600">One K/V load, then one update per Q tile</text>
+    <g id="flashattention-1-memory-flow">
+      <rect x="20" y="382" width="224" height="258" fill="#f4f6f7" stroke="#c3c8ce"/>
+      <rect x="364" y="382" width="316" height="258" fill="#f4f6f7" stroke="#c3c8ce"/>
+      <text x="32" y="409" font-size="20" font-weight="600">HBM</text>
+      <text x="376" y="409" font-size="20" font-weight="600">On-chip SRAM</text>
+
+      <!-- The K/V load is outside the Q loop. Each Q visit crosses the HBM boundary twice. -->
+      <path d="M232 445H376" stroke="#2f5d78" stroke-width="1.9" marker-end="url(#flashattention-1-arrow)"/>
+      <path d="M232 510H376" stroke="#2f5d78" stroke-width="1.9" marker-end="url(#flashattention-1-arrow)"/>
+      <path d="M522 468V480" stroke="#2f5d78" stroke-width="1.6" marker-end="url(#flashattention-1-arrow)"/>
+      <path d="M376 585H232" stroke="#a8452b" stroke-width="1.9" marker-end="url(#flashattention-1-write-arrow)"/>
+      <text x="304" y="435" text-anchor="middle" font-size="17" font-weight="600" fill="#234b64">Load once</text>
+      <text x="304" y="500" text-anchor="middle" font-size="17" font-weight="600" fill="#234b64">Read</text>
+      <text x="304" y="574" text-anchor="middle" font-size="17" font-weight="600" fill="#893921">Write back</text>
+
+      <rect x="32" y="422" width="200" height="46" fill="#edf4f8" stroke="#c6dce9"/>
+      <rect x="376" y="422" width="292" height="46" fill="#edf4f8" stroke="#c6dce9"/>
+      <text x="44" y="451" font-size="19" font-weight="600" fill="#234b64">Kⱼ, Vⱼ</text>
+      <text x="388" y="451" font-size="19" font-weight="600" fill="#234b64">Kⱼ, Vⱼ held for all Q tiles</text>
+
+      <rect x="32" y="480" width="200" height="120" fill="#fff" stroke="#c3c8ce"/>
+      <rect x="376" y="480" width="292" height="120" fill="#fff" stroke="#c3c8ce"/>
+      <path d="M44 525H220 M388 563H656" stroke="#e2e4e7"/>
+      <text x="44" y="512" font-size="18" font-weight="600">Qᵢ and row state</text>
+      <text x="44" y="546" font-size="16">Oᵢ · normalized output</text>
+      <text x="44" y="566" font-size="16">mᵢ · running max</text>
+      <text x="44" y="586" font-size="16">ℓᵢ · shifted exp sum</text>
+      <text x="388" y="507" font-size="18" font-weight="600">Scores S → exp weights</text>
+      <text x="388" y="531" font-size="18">Rescale old state, then merge</text>
+      <text x="388" y="553" font-size="18">with the weighted sum of Vⱼ.</text>
+      <text x="388" y="590" font-size="18" font-weight="600" fill="#893921">Updated state Oᵢ, mᵢ, ℓᵢ</text>
+      <text x="32" y="625" font-size="17" fill="#5b6167">No full S or P stored</text>
+      <text x="376" y="625" font-size="17" fill="#5b6167">Discard S and local weights.</text>
+    </g>
+  </g>
+</svg>

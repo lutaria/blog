@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="348" viewBox="0 0 700 348" role="img" aria-labelledby="blackwell-2cta-title blackwell-2cta-desc" id="blackwell-2cta-root">
+  <title id="blackwell-2cta-title">Blackwell 2-CTA Matrix Multiply</title>
+  <desc id="blackwell-2cta-desc">Two CTAs in the same cluster cooperate on one asynchronous MMA: A is split by rows, each CTA stages half of B's columns in its local shared memory, and hardware uses the complete B tile to accumulate half the output rows across all columns in each CTA's local tensor memory.</desc>
+
+  <rect width="700" height="348" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="26" font-size="12" letter-spacing="1.2" fill="#5b6167">BLACKWELL · TENSOR CORES</text>
+    <path d="M20 35H680" stroke="#c3c8ce"/>
+    <text x="20" y="67" font-size="26" font-weight="600">Blackwell 2-CTA Matrix Multiply</text>
+    <text x="20" y="91" font-size="16" fill="#5b6167">Two CTAs in one cluster execute one asynchronous MMA.</text>
+
+    <g text-anchor="middle">
+      <g font-size="22" font-weight="600">
+        <text x="112" y="133">A (M × K)</text>
+        <text x="331" y="133">B (K × N)</text>
+        <text x="585" y="133">D (M × N)</text>
+      </g>
+      <g font-size="15" fill="#5b6167">
+        <text x="112" y="155">Split across M rows</text>
+        <text x="331" y="155">Split across N columns</text>
+        <text x="585" y="155">Split across M rows</text>
+      </g>
+
+      <!-- Colors show ownership of each fragment. -->
+      <g stroke-width="1.5">
+        <path d="M40 170H184V214H40Z M247 170H331V258H247Z M492 170H678V214H492Z" fill="#e9f1f5" stroke="#2f5d78"/>
+        <path d="M40 214H184V258H40Z M331 170H415V258H331Z M492 214H678V258H492Z" fill="#faefe9" stroke="#a8452b"/>
+      </g>
+      <g font-size="25" fill="#5b6167">
+        <text x="215" y="223">×</text>
+        <text x="453" y="223">→</text>
+      </g>
+      <g font-size="16" font-weight="600">
+        <text x="112" y="198" fill="#2f5d78">CTA 0</text>
+        <text x="112" y="242" fill="#943d25">CTA 1</text>
+        <text x="289" y="206" fill="#2f5d78">CTA 0</text>
+        <text x="373" y="206" fill="#943d25">CTA 1</text>
+        <text x="585" y="189" fill="#2f5d78">CTA 0 · local TMEM</text>
+        <text x="585" y="233" fill="#943d25">CTA 1 · local TMEM</text>
+      </g>
+      <g font-size="14" fill="#444b51">
+        <text x="289" y="226">SMEM</text>
+        <text x="373" y="226">SMEM</text>
+        <text x="585" y="206">M/2 × N</text>
+        <text x="585" y="250">M/2 × N</text>
+      </g>
+      <text x="331" y="283" font-size="15" font-weight="600">Hardware combines both B halves.</text>
+    </g>
+
+    <path d="M20 301H680" stroke="#e2e4e7"/>
+    <text x="20" y="326" font-size="15" fill="#5b6167">Input shards span all of K. Shapes are rows × columns.</text>
+  </g>
+</svg>

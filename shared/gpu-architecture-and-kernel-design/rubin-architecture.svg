@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="rubin-architecture-root" width="700" height="368" viewBox="0 0 700 368" role="img" aria-labelledby="rubin-architecture-title rubin-architecture-desc">
+  <title id="rubin-architecture-title">NVIDIA Rubin GPU package architecture</title>
+  <desc id="rubin-architecture-desc">A Rubin GPU package contains two compute dies joined by NV-HBI, with HBM4 stacks connected to HBM controllers and NVLink 6 leading off-package to an NVLink Switch. Each die shows L2 cache and a graphics processing cluster containing SMs with Tensor Cores.</desc>
+  <rect width="700" height="368" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="35" font-size="28" font-weight="600">Inside One NVIDIA Rubin GPU</text>
+
+    <rect x="20" y="52" width="660" height="268" fill="#fff" stroke="#87919a"/>
+    <text x="36" y="78" font-size="19" font-weight="600">Single GPU package</text>
+    <text x="664" y="78" text-anchor="end" font-size="18" fill="#5b6167">Schematic</text>
+
+    <g fill="#f3f4f5" stroke="#87919a">
+      <rect x="36" y="152" width="264" height="152"/>
+      <rect x="400" y="152" width="264" height="152"/>
+    </g>
+    <g fill="none" stroke="#2f5d78" stroke-width="1.5">
+      <path d="M240 132V188 M460 132V188"/>
+      <path d="M656 304V352 M649 345L656 352L663 345"/>
+    </g>
+    <path d="M300 230H400" stroke="#a8452b" stroke-width="4"/>
+    <text x="350" y="216" text-anchor="middle" font-size="19" font-weight="600" fill="#79341f">NV-HBI</text>
+    <text x="350" y="254" text-anchor="middle" font-size="17" fill="#79341f">Die-to-die</text>
+
+    <g fill="#c6dce9" stroke="#87919a">
+      <path d="M84 92H252V132H84Z M84 98H252 M84 104H252"/>
+      <path d="M448 92H616V132H448Z M448 98H616 M448 104H616"/>
+    </g>
+    <g text-anchor="middle" font-size="19" font-weight="600" fill="#2f5d78">
+      <text x="168" y="124">HBM4 stacks</text>
+      <text x="532" y="124">HBM4 stacks</text>
+    </g>
+
+    <g font-size="19" font-weight="600">
+      <text x="52" y="178">Compute die</text>
+      <text x="648" y="178" text-anchor="end">Compute die</text>
+    </g>
+    <g fill="#edf4f8" stroke="#c6dce9">
+      <rect x="84" y="188" width="168" height="28"/>
+      <rect x="448" y="188" width="168" height="28"/>
+      <rect x="208" y="228" width="76" height="60"/>
+      <rect x="416" y="228" width="76" height="60"/>
+    </g>
+    <g text-anchor="middle" font-size="18" fill="#2f5d78">
+      <text x="168" y="208">HBM controllers</text>
+      <text x="532" y="208">HBM controllers</text>
+      <text x="246" y="264" font-size="17">L2 cache</text>
+      <text x="454" y="264" font-size="17">L2 cache</text>
+    </g>
+    <g fill="#fff" stroke="#87919a">
+      <rect x="52" y="228" width="148" height="68"/>
+      <rect x="500" y="228" width="148" height="68"/>
+    </g>
+    <g text-anchor="middle" font-size="18" font-weight="600">
+      <text x="126" y="250">GPC</text>
+      <text x="574" y="250">GPC</text>
+    </g>
+    <g fill="#edf4f8" stroke="#c6dce9">
+      <rect x="56" y="256" width="140" height="36"/>
+      <rect x="504" y="256" width="140" height="36"/>
+    </g>
+    <g text-anchor="middle" font-size="16" fill="#2f5d78">
+      <text x="126" y="269">SMs</text>
+      <text x="126" y="288">Tensor Cores</text>
+      <text x="574" y="269">SMs</text>
+      <text x="574" y="288">Tensor Cores</text>
+    </g>
+    <text x="638" y="349" text-anchor="end" font-size="20" fill="#2f5d78">NVLink 6 to NVLink Switch</text>
+  </g>
+</svg>

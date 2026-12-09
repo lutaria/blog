@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="480" viewBox="0 0 700 480" role="img" aria-labelledby="cta-to-sm-title cta-to-sm-desc">
+  <title id="cta-to-sm-title">From a CUDA Grid to GPU Hardware</title>
+  <desc id="cta-to-sm-desc">A grid contains thread blocks, also called CTAs. In this matrix multiplication example, one block has 16 by 16 threads grouped into eight warps of 32 threads each. Each thread computes one element of a 16 by 16 output tile. The scheduler assigns the whole block to one streaming multiprocessor, which can hold multiple blocks. Each SM has registers private to individual threads, program-managed shared memory for each block, and an automatic L1 cache. The GPU die has an L2 cache shared across SMs. Device memory, such as HBM, is outside the GPU die.</desc>
+  <defs>
+    <marker id="cta-to-sm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#a8452b" stroke-width="1.5"/>
+    </marker>
+    <g id="cta-to-sm-grid-block">
+      <rect width="22" height="18"/>
+    </g>
+    <pattern id="cta-to-sm-thread-cells" x="32" y="248" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 0H7 M0 0V7" fill="none" stroke="#c3c8ce"/>
+    </pattern>
+  </defs>
+  <rect width="700" height="480" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="26" font-size="12" letter-spacing="1.2" fill="#5b6167">CUDA EXECUTION</text>
+    <line x1="20" y1="35" x2="680" y2="35" stroke="#c3c8ce"/>
+    <text x="20" y="67" font-size="24" font-weight="600">From a CUDA Grid to GPU Hardware</text>
+    <text x="20" y="107" font-size="16" font-weight="600">Programming model</text>
+    <text x="384" y="107" font-size="16" font-weight="600">GPU hardware</text>
+
+    <rect x="20" y="124" width="296" height="68" fill="#f3f4f5" stroke="#c3c8ce"/>
+    <path d="M43 178V204" fill="none" stroke="#a8452b" stroke-width="1.4"/>
+    <g fill="#fff" stroke="#c3c8ce">
+      <use href="#cta-to-sm-grid-block" x="32" y="138"/>
+      <use href="#cta-to-sm-grid-block" x="60" y="138"/>
+      <use href="#cta-to-sm-grid-block" x="88" y="138"/>
+      <use href="#cta-to-sm-grid-block" x="60" y="162"/>
+      <use href="#cta-to-sm-grid-block" x="88" y="162"/>
+    </g>
+    <use href="#cta-to-sm-grid-block" x="32" y="162" fill="#a8452b"/>
+    <text x="128" y="153" font-size="15" font-weight="600">Grid</text>
+    <text x="128" y="173" font-size="13" fill="#5b6167">Blocks in one kernel launch</text>
+
+    <rect x="20" y="204" width="296" height="168" fill="#fff" stroke="#e3c7b9"/>
+    <rect x="20" y="204" width="296" height="36" fill="#f8ede7" stroke="#e3c7b9"/>
+    <text x="32" y="227" font-size="15" font-weight="600" fill="#79341f">Thread block (CTA)</text>
+
+    <rect x="32" y="248" width="112" height="112" fill="#f3f4f5"/>
+    <rect x="32" y="248" width="112" height="14" fill="#c6dce9"/>
+    <rect x="32" y="248" width="112" height="112" fill="url(#cta-to-sm-thread-cells)"/>
+    <path d="M32 262H144 M32 276H144 M32 290H144 M32 304H144 M32 318H144 M32 332H144 M32 346H144" fill="none" stroke="#87919a"/>
+    <rect x="32" y="248" width="112" height="112" fill="none" stroke="#87919a"/>
+    <rect x="32" y="248" width="7" height="7" fill="#2f5d78"/>
+
+    <text x="156" y="264" font-size="15" font-weight="600">16 × 16 threads</text>
+    <text x="156" y="283" font-size="13" fill="#5b6167">256 threads = 8 warps</text>
+    <rect x="156" y="300" width="12" height="10" fill="#c6dce9" stroke="#87919a"/>
+    <text x="176" y="310" font-size="13">Warp · 32 threads</text>
+    <rect x="156" y="321" width="12" height="10" fill="#2f5d78"/>
+    <text x="176" y="331" font-size="13">Thread · one cell</text>
+
+    <path d="M168 372V396" fill="none" stroke="#87919a"/>
+    <rect x="20" y="396" width="296" height="48" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="32" y="416" font-size="15" font-weight="600" fill="#2f5d78">16 × 16 output tile of C</text>
+    <text x="32" y="436" font-size="13" fill="#2f5d78">One output element per thread</text>
+
+    <rect x="384" y="124" width="296" height="344" fill="#fff" stroke="#c3c8ce"/>
+    <text x="396" y="145" font-size="15" font-weight="600">GPU device</text>
+    <rect x="396" y="154" width="272" height="256" fill="#f3f4f5" stroke="#c3c8ce"/>
+    <text x="408" y="173" font-size="14" font-weight="600">GPU die</text>
+    <rect x="408" y="184" width="212" height="176" fill="#fff" stroke="#87919a"/>
+    <text x="416" y="202" font-size="15" font-weight="600">SM</text>
+
+    <path d="M316 222H416" fill="none" stroke="#a8452b" stroke-width="1.5" marker-end="url(#cta-to-sm-arrow)"/>
+    <text x="350" y="192" text-anchor="middle" font-size="12.5" fill="#79341f">Assign to</text>
+    <text x="350" y="210" text-anchor="middle" font-size="12.5" fill="#79341f">one SM</text>
+    <rect x="416" y="210" width="68" height="24" fill="#f8ede7" stroke="#e3c7b9"/>
+    <text x="450" y="226" text-anchor="middle" font-size="13" font-weight="600" fill="#79341f">This CTA</text>
+    <rect x="492" y="210" width="100" height="24" fill="#f3f4f5" stroke="#c3c8ce"/>
+    <text x="542" y="226" text-anchor="middle" font-size="13" fill="#5b6167">Another CTA</text>
+
+    <rect x="416" y="242" width="196" height="24" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="423" y="259" font-size="14" font-weight="600">Registers</text>
+    <text x="604" y="259" text-anchor="end" font-size="13" fill="#5b6167">thread-private</text>
+    <rect x="416" y="274" width="196" height="46" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="423" y="292" font-size="14" font-weight="600">Shared memory</text>
+    <text x="604" y="292" text-anchor="end" font-size="13" fill="#5b6167">per CTA</text>
+    <text x="423" y="311" font-size="13" fill="#5b6167">program-managed</text>
+    <rect x="416" y="328" width="196" height="24" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="423" y="345" font-size="14" font-weight="600">L1 cache</text>
+    <text x="604" y="345" text-anchor="end" font-size="13" fill="#5b6167">automatic</text>
+
+    <g fill="#fff" stroke="#87919a">
+      <rect x="628" y="184" width="28" height="32"/>
+      <rect x="628" y="232" width="28" height="32"/>
+      <rect x="628" y="328" width="28" height="32"/>
+    </g>
+    <g text-anchor="middle" font-size="13" fill="#5b6167">
+      <text x="642" y="205">SM</text>
+      <text x="642" y="253">SM</text>
+      <text x="642" y="300" font-size="16">⋮</text>
+      <text x="642" y="349">SM</text>
+    </g>
+
+    <rect x="408" y="372" width="248" height="28" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="420" y="391" font-size="14" font-weight="600">L2 cache</text>
+    <text x="644" y="391" text-anchor="end" font-size="13" fill="#5b6167">shared by SMs</text>
+    <rect x="396" y="420" width="272" height="40" fill="#edf4f8" stroke="#c6dce9"/>
+    <text x="408" y="445" font-size="14" font-weight="600">Device memory</text>
+    <text x="656" y="445" text-anchor="end" font-size="13" fill="#5b6167">e.g. HBM · off-die</text>
+  </g>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="436" viewBox="0 0 700 436" role="img" aria-labelledby="hopper-wgmma-title hopper-wgmma-desc">
+  <title id="hopper-wgmma-title">Warpgroup MMA on Hopper H100</title>
+  <desc id="hopper-wgmma-desc">Four warps of 32 threads jointly issue one asynchronous wgmma.mma_async instruction that reads tiles A and B from shared memory and accumulates one output tile D across the participating threads’ registers, which an elementwise epilogue can read after the MMA group is committed and the relevant operations have completed; the four bands show warp ownership schematically.</desc>
+  <defs>
+    <marker id="hopper-wgmma-data-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 1L9 5L0 9Z" fill="#2f5d78"/>
+    </marker>
+    <marker id="hopper-wgmma-issue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#5b6167" stroke-width="1.4"/>
+    </marker>
+    <g id="hopper-wgmma-warp">
+      <rect width="40" height="20" fill="#eaf0f4" stroke="#93a8b6"/>
+      <path d="M5 6H35M5 10H35M5 14H35" fill="none" stroke="#2f5d78" stroke-width="2" stroke-dasharray="2 2"/>
+    </g>
+  </defs>
+  <rect width="700" height="436" fill="#fff"/>
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#22262b">
+    <text x="20" y="26" font-size="12" letter-spacing="1.2" fill="#5b6167">HOPPER · H100</text>
+    <path d="M20 35H680" stroke="#c3c8ce"/>
+    <text x="20" y="67" font-size="24" font-weight="600">Warpgroup MMA</text>
+
+    <g fill="none" stroke="#2f5d78" stroke-width="1.7" marker-end="url(#hopper-wgmma-data-arrow)">
+      <path d="M172 212H208Q216 212 216 220V224Q216 232 224 232H252"/>
+      <path d="M172 284H208Q216 284 216 276V272Q216 264 224 264H252"/>
+      <path d="M404 248H492"/>
+      <path d="M524 288V359"/>
+    </g>
+    <path d="M328 150V204" fill="none" stroke="#5b6167" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#hopper-wgmma-issue-arrow)"/>
+
+    <g text-anchor="middle">
+      <text x="328" y="93" font-size="15" font-weight="600">One warpgroup · 128 threads</text>
+      <use href="#hopper-wgmma-warp" x="240" y="106"/>
+      <use href="#hopper-wgmma-warp" x="285" y="106"/>
+      <use href="#hopper-wgmma-warp" x="330" y="106"/>
+      <use href="#hopper-wgmma-warp" x="375" y="106"/>
+      <g font-size="12.5" font-weight="600" fill="#2f5d78">
+        <text x="260" y="142">W0</text>
+        <text x="305" y="142">W1</text>
+        <text x="350" y="142">W2</text>
+        <text x="395" y="142">W3</text>
+      </g>
+      <path d="M240 144V150H415V144" fill="none" stroke="#5b6167"/>
+    </g>
+    <rect x="337" y="164" width="185" height="35" fill="#fff"/>
+    <text x="340" y="176" font-family="monospace" font-size="14" font-weight="600">wgmma.mma_async</text>
+    <text x="340" y="194" font-size="13.5" fill="#5b6167">Issued collectively</text>
+
+    <text x="20" y="171" font-size="16" font-weight="600">Shared memory</text>
+    <g fill="#eaf0f4" stroke="#2f5d78">
+      <rect x="132" y="180" width="40" height="64"/>
+      <rect x="76" y="268" width="96" height="32"/>
+      <path d="M152 180V244M132 196H172M132 212H172M132 228H172
+               M88 268V300M100 268V300M112 268V300M124 268V300M136 268V300M148 268V300M160 268V300M76 284H172"
+            fill="none" stroke="#93a8b6"/>
+    </g>
+    <g fill="#2f5d78" font-size="16" font-weight="600">
+      <text x="20" y="217">Tile A</text>
+      <text x="20" y="289">Tile B</text>
+    </g>
+
+    <rect x="252" y="204" width="152" height="88" fill="#f2f4f6" stroke="#93a8b6"/>
+    <g text-anchor="middle">
+      <text x="328" y="244" font-size="17" font-weight="600">Tensor Cores</text>
+      <text x="328" y="266" font-size="15" fill="#5b6167">D += A × B</text>
+    </g>
+    <text x="448" y="235" font-size="14" text-anchor="middle" fill="#2f5d78">D</text>
+
+    <text x="492" y="174" font-size="16" font-weight="600">Thread registers</text>
+    <text x="492" y="193" font-size="14" fill="#5b6167">Accumulator D · one tile</text>
+    <g stroke="#a8452b" stroke-width="1.2">
+      <rect x="492" y="208" width="128" height="20" fill="#f5e3dc"/>
+      <rect x="492" y="228" width="128" height="20" fill="#efd4c9"/>
+      <rect x="492" y="248" width="128" height="20" fill="#f5e3dc"/>
+      <rect x="492" y="268" width="128" height="20" fill="#efd4c9"/>
+      <path d="M508 208V288M524 208V288M540 208V288M556 208V288M572 208V288M588 208V288M604 208V288"
+            fill="none" stroke="#c78973" stroke-width=".8"/>
+    </g>
+    <g font-size="12.5" font-weight="600" fill="#a8452b">
+      <text x="632" y="223">W0</text>
+      <text x="632" y="243">W1</text>
+      <text x="632" y="263">W2</text>
+      <text x="632" y="283">W3</text>
+    </g>
+
+    <rect x="534" y="307" width="139" height="39" fill="#fff"/>
+    <text x="536" y="324" font-size="14" fill="#5b6167">After MMA group</text>
+    <text x="536" y="342" font-size="14" fill="#5b6167">commit and wait</text>
+    <path d="M492 360H680" stroke="#c3c8ce"/>
+    <text x="492" y="383" font-size="15" font-weight="600">Elementwise epilogue</text>
+
+    <path d="M20 401H680" stroke="#e2e4e7"/>
+    <path d="M20 419H49" fill="none" stroke="#2f5d78" stroke-width="1.7" marker-end="url(#hopper-wgmma-data-arrow)"/>
+    <path d="M157 419H186" fill="none" stroke="#5b6167" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#hopper-wgmma-issue-arrow)"/>
+    <g font-size="14" fill="#5b6167">
+      <text x="58" y="424">Data flow</text>
+      <text x="195" y="424">MMA issue</text>
+    </g>
+  </g>
+</svg>

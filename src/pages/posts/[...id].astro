@@ -42,7 +42,9 @@ const toc = buildToc(headings);
         )}
         <header lang="zh-CN">
           <h1 class="article-title-main" data-pagefind-meta="title">{post.data.title}</h1>
-          <p class="article-lede" data-pagefind-meta="description">{post.data.description}</p>
+          {post.data.description && (
+            <p class="article-lede" data-pagefind-meta="description">{post.data.description}</p>
+          )}
         </header>
         <p class="article-meta">
           <time datetime={post.data.pubDate.toISOString()} data-pagefind-meta="date">{formatDate(post.data.pubDate)}</time>

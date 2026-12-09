@@ -18,7 +18,7 @@ draft: true
 ---
 ```
 
-- `title`、`description`、`pubDate` 必填。
+- `title`、`pubDate` 必填。`description` 可选，省略时文章页和列表会隐藏摘要。
 - `tags` 可选，只能使用小写字母、数字和连字符；每个标签会自动生成标签页。
 - `draft` 默认是草稿：省略该字段或写 `true` 都按草稿处理。草稿只在开发模式可见，不会进入生产构建的首页、文章路由、标签页、RSS、sitemap 或搜索索引。只有作者明确写 `draft: false` 才会公开。
 
